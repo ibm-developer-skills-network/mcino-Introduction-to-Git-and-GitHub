@@ -5,16 +5,17 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.text.ClickableText // Fixed import
 import androidx.compose.material3.* // Using Material3 as per your dependencies
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.LinkAnnotation
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.withLink
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -46,11 +47,13 @@ fun MeshXLoginScreen() {
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        // Example usage of ClickableText
-        ClickableText(
-            text = AnnotatedString("Forgot Password?"),
-            onClick = { offset ->
-                // Handle click
+        Text(
+            text = buildAnnotatedString {
+                withLink(
+                    link = LinkAnnotation.Clickable("forgot_password") { /* Handle click */ }
+                ) {
+                    append("Forgot Password?")
+                }
             }
         )
     }

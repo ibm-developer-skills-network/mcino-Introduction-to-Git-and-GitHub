@@ -8,8 +8,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.LinkAnnotation
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.withLink
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
@@ -70,17 +73,27 @@ fun MeshXLoginScreen() {
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        ClickableText(
-            text = AnnotatedString("Forgot Password?"),
-            onClick = { /* Navigate to forgot password */ },
+        Text(
+            text = buildAnnotatedString {
+                withLink(
+                    link = LinkAnnotation.Clickable("forgot_password") { /* Navigate to forgot password */ }
+                ) {
+                    append("Forgot Password?")
+                }
+            },
             style = MaterialTheme.typography.bodyMedium.copy(color = Color.Black)
         )
 
         Spacer(modifier = Modifier.height(8.dp))
 
-        ClickableText(
-            text = AnnotatedString("Don't have an account? Sign-up"),
-            onClick = { /* Navigate to sign-up */ },
+        Text(
+            text = buildAnnotatedString {
+                withLink(
+                    link = LinkAnnotation.Clickable("sign_up") { /* Navigate to sign-up */ }
+                ) {
+                    append("Don't have an account? Sign-up")
+                }
+            },
             style = MaterialTheme.typography.bodyMedium.copy(color = Color.Blue)
         )
     }
