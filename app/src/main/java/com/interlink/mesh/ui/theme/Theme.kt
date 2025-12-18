@@ -56,3 +56,59 @@ fun MeshTheme(
         content = content
     )
 }
+package com.example.meshxlogin.ui.theme
+
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.material.Colors
+import androidx.compose.material.MaterialTheme
+import androidx.compose.material.darkColors
+import androidx.compose.material.lightColors
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.Color
+
+// Define your custom colors
+val PrimaryBlue = Color(0xFF1565C0)
+val AccentOrange = Color(0xFFFF9800)
+val BackgroundGray = Color(0xFFF5F5F5)
+val TextWhite = Color(0xFFFFFFFF)
+val TextBlack = Color(0xFF000000)
+
+// Light color palette
+private val LightColorPalette = lightColors(
+    primary = PrimaryBlue,
+    primaryVariant = Color(0xFF003c8f),
+    secondary = AccentOrange,
+    background = BackgroundGray,
+    surface = Color.White,
+    onPrimary = TextWhite,
+    onSecondary = TextBlack,
+    onBackground = TextBlack,
+    onSurface = TextBlack
+)
+
+// Dark color palette
+private val DarkColorPalette = darkColors(
+    primary = PrimaryBlue,
+    primaryVariant = Color(0xFF003c8f),
+    secondary = AccentOrange,
+    background = Color(0xFF121212),
+    surface = Color(0xFF1E1E1E),
+    onPrimary = TextWhite,
+    onSecondary = TextBlack,
+    onBackground = TextWhite,
+    onSurface = TextWhite
+)
+@Composable
+fun MeshXTheme(
+    darkTheme: Boolean = isSystemInDarkTheme(),
+    content: @Composable () -> Unit
+) {
+    val colors: Colors = if (darkTheme) DarkColorPalette else LightColorPalette
+
+    MaterialTheme(
+        colors = colors,
+        typography = Typography,   // You can customize Typography.kt
+        shapes = Shapes,           // You can customize Shapes.kt
+        content = content
+    )
+}
