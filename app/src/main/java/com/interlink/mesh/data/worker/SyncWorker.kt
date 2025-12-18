@@ -1,20 +1,17 @@
 package com.interlink.mesh.data.worker
 
 import android.content.Context
-import android.util.Log
+import android.util.Log // Fixes red Log
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
+import androidx.work.ListenableWorker.Result // Fixes red Result
 import com.interlink.mesh.data.local.AppDatabase
 import com.interlink.mesh.data.relay.RelayManager
 import com.interlink.mesh.data.remote.FirebaseService
 import com.interlink.mesh.data.util.AndroidConnectivityManager
 
-/**
- * A background worker that wakes up periodically to flush the message queue.
- * This runs even if the app is closed.
- */
 class SyncWorker(
-    context: Context,
+    private val context: Context, // Capture context here
     workerParams: WorkerParameters
 ) : CoroutineWorker(context, workerParams) {
 
@@ -22,10 +19,10 @@ class SyncWorker(
         Log.d("SyncWorker", "Background sync started...")
 
         return try {
-            // 1. Manually rebuild the dependencies (Hackathon Safe Mode)
-            // Since the Worker runs independently, we get fresh instances here.
-            val database = AppDatabase.getDatabase(applicationContext)
-            val connectivityManager = AndroidConnectivityManager(applicationContext)
+            // 1. Manually rebuild the dependencies
+            // We use 'context' (passed in constructor) instead of 'applicationContext' to fix the red error
+            val database = AppDatabase.getDatabase(context)
+            val connectivityManager = AndroidConnectivityManager(context)
             val firebaseService = FirebaseService()
             val messageDao = database.messageDao()
 
@@ -36,14 +33,13 @@ class SyncWorker(
             )
 
             // 2. Perform the Relay logic
-            // This checks connectivity, finds queued messages, and uploads them.
             relayManager.attemptRelay()
 
             Log.d("SyncWorker", "Background sync finished successfully.")
-            Result.success()
+            Result.success() // This will now turn green
         } catch (e: Exception) {
             Log.e("SyncWorker", "Background sync failed", e)
-            Result.retry() // Tell Android to try again later if it failed
+            Result.retry() // This will now turn green
         }
     }
 }

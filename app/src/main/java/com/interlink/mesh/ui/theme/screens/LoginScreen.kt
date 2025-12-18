@@ -18,7 +18,7 @@ import androidx.compose.ui.unit.sp
 import com.interlink.mesh.viewmodel.ChatViewModel
 
 @Composable
-fun MeshXLoginScreen(
+fun LoginScreen(
     viewModel: ChatViewModel,
     onLoginSuccess: () -> Unit
 ) {
