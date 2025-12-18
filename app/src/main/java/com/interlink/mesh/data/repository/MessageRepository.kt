@@ -73,16 +73,4 @@ class MessageRepository(
         Log.d("Repo", "Triggering Relay Manager to handle queued messages...")
         relayManager.attemptRelay()
     }
-    /**
-     * Call this in your ViewModel init block to start receiving messages.
-     */
-    suspend fun startReceivingMessages() {
-        syncService.listenForIncomingMessages().collect { newMessages ->
-            // When cloud sends messages, save them to Local DB
-            newMessages.forEach { message ->
-                messageDao.insertMessage(message)
-            }
-            Log.d("Repo", "Saved ${newMessages.size} incoming messages to Room")
-        }
-    }
 }

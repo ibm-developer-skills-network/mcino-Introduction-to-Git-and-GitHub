@@ -1,7 +1,6 @@
 package com.interlink.mesh.viewmodel
 
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.interlink.mesh.data.local.entity.MessageEntity
 import com.interlink.mesh.data.repository.MessageRepository
@@ -83,18 +82,3 @@ class ChatViewModel(
     }
 }
 
-/**
- * Factory to create the ViewModel (Needed because we pass arguments to it)
- */
-class ChatViewModelFactory(
-    private val repository: MessageRepository,
-    private val connectivityManager: AndroidConnectivityManager
-) : ViewModelProvider.Factory {
-    override fun <T : ViewModel> create(modelClass: Class<T>): T {
-        if (modelClass.isAssignableFrom(ChatViewModel::class.java)) {
-            @Suppress("UNCHECKED_CAST")
-            return ChatViewModel(repository, connectivityManager) as T
-        }
-        throw IllegalArgumentException("Unknown ViewModel class")
-    }
-}

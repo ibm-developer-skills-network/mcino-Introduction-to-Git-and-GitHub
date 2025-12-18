@@ -3,7 +3,6 @@ package com.interlink.mesh.data.remote
 import android.util.Log
 import com.google.firebase.firestore.FirebaseFirestore
 import com.interlink.mesh.data.local.entity.MessageEntity
-import com.interlink.mesh.data.model.MessageStatus
 import kotlinx.coroutines.tasks.await
 
 class FirebaseService {
