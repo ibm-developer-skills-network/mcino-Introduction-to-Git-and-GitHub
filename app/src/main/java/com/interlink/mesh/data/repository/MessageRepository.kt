@@ -4,6 +4,7 @@ import android.util.Log
 import com.interlink.mesh.data.local.dao.MessageDao
 import com.interlink.mesh.data.local.entity.MessageEntity
 import com.interlink.mesh.data.model.MessageStatus
+import com.interlink.mesh.data.relay.RelayManager
 import com.interlink.mesh.data.remote.FirebaseService
 import com.interlink.mesh.data.remote.SyncService
 import com.interlink.mesh.data.util.ConnectivityManager
@@ -13,7 +14,7 @@ class MessageRepository(
     private val messageDao: MessageDao,
     private val firebaseService: FirebaseService,
     private val connectivityManager: ConnectivityManager,
-    private val syncService: SyncService
+    private val syncService: SyncService,
     private val relayManager: RelayManager
 ) {
 

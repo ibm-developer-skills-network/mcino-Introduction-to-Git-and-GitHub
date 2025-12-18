@@ -18,8 +18,10 @@ import androidx.compose.ui.unit.sp
 import com.interlink.mesh.viewmodel.ChatViewModel
 
 @Composable
-fun MeshXLoginScreen(viewModel: ChatViewModel, // 👈 1. Accept ViewModel
-    onLoginSuccess: () -> Unit // 👈 2. Add callback for navigation) {
+fun MeshXLoginScreen(
+    viewModel: ChatViewModel,
+    onLoginSuccess: () -> Unit
+) {
     var username by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
 

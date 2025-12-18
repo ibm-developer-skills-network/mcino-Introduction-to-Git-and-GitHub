@@ -45,6 +45,7 @@ class ChatViewModel(
     }
     fun setUserIdentity(userId: String) {
         currentUserId = userId
+    }
 
     /**
      * User clicked "Send"
