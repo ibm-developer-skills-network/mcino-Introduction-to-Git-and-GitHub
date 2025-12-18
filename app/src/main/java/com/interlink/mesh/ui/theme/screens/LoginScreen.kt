@@ -1,3 +1,18 @@
+package com.interlink.mesh.ui.theme.screens
+
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.text.ClickableText
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+
 @Composable
 fun MeshXLoginScreen() {
     var username by remember { mutableStateOf("") }
@@ -10,16 +25,6 @@ fun MeshXLoginScreen() {
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
-        // Logo placeholder
-        Icon(
-            painter = painterResource(id = R.drawable.ic_launcher_foreground),
-            contentDescription = "Logo",
-            tint = Color.Blue,
-            modifier = Modifier.size(80.dp)
-        )
-
-        Spacer(modifier = Modifier.height(16.dp))
-
         Text("MESH - X", fontSize = 28.sp, fontWeight = FontWeight.Bold)
 
         Spacer(modifier = Modifier.height(32.dp))
@@ -27,7 +32,7 @@ fun MeshXLoginScreen() {
         OutlinedTextField(
             value = username,
             onValueChange = { username = it },
-        label = { Text("Username") },
+            label = { Text("Username") },
             modifier = Modifier.fillMaxWidth()
         )
 
@@ -57,16 +62,9 @@ fun MeshXLoginScreen() {
 
         Button(
             onClick = { /* Handle Google login */ },
-            colors = ButtonDefaults.buttonColors(backgroundColor = Color.White),
+            colors = ButtonDefaults.buttonColors(containerColor = Color.White),
             modifier = Modifier.fillMaxWidth()
         ) {
-            Icon(
-                painter = painterResource(id = R.drawable.ic_google),
-                contentDescription = "Google",
-                tint = Color.Unspecified,
-                modifier = Modifier.size(20.dp)
-            )
-            Spacer(modifier = Modifier.width(8.dp))
             Text("Log in with Google", color = Color.Blue)
         }
 
@@ -75,7 +73,7 @@ fun MeshXLoginScreen() {
         ClickableText(
             text = AnnotatedString("Forgot Password?"),
             onClick = { /* Navigate to forgot password */ },
-            style = LocalTextStyle.current.copy(color = Color.Black)
+            style = MaterialTheme.typography.bodyMedium.copy(color = Color.Black)
         )
 
         Spacer(modifier = Modifier.height(8.dp))
@@ -83,7 +81,7 @@ fun MeshXLoginScreen() {
         ClickableText(
             text = AnnotatedString("Don't have an account? Sign-up"),
             onClick = { /* Navigate to sign-up */ },
-            style = LocalTextStyle.current.copy(color = Color.Blue)
+            style = MaterialTheme.typography.bodyMedium.copy(color = Color.Blue)
         )
     }
 }

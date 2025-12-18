@@ -19,6 +19,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.yourappname.ui.components.MessageBubble
+import androidx.compose.ui.text.font.FontWeight
 
 data class ChatMessage(
     val message: String,
