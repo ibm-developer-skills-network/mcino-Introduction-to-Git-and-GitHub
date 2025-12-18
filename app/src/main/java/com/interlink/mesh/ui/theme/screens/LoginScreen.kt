@@ -15,9 +15,11 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.withLink
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.interlink.mesh.viewmodel.ChatViewModel
 
 @Composable
-fun MeshXLoginScreen() {
+fun MeshXLoginScreen(viewModel: ChatViewModel, // 👈 1. Accept ViewModel
+    onLoginSuccess: () -> Unit // 👈 2. Add callback for navigation) {
     var username by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
 
@@ -51,7 +53,13 @@ fun MeshXLoginScreen() {
 
         Spacer(modifier = Modifier.height(24.dp))
         Button(
-            onClick = { /* Handle login */ },
+            onClick = { if (username.isNotBlank()) {
+                    // 1. Tell the backend who is logged in
+                    viewModel.setUserIdentity(username)
+                    
+                    // 2. Navigate to the Chat Screen
+                    onLoginSuccess()
+                } },
             modifier = Modifier.fillMaxWidth()
         ) {
             Text("Log in")
@@ -98,4 +106,3 @@ fun MeshXLoginScreen() {
         )
     }
 }
-
