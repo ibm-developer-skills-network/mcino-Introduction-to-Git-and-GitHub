@@ -9,6 +9,8 @@ import com.interlink.mesh.data.remote.FirebaseService
 import com.interlink.mesh.data.remote.SyncService
 import com.interlink.mesh.data.util.ConnectivityManager
 import java.util.UUID
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.collect
 
 class MessageRepository(
     private val messageDao: MessageDao,
@@ -18,59 +20,52 @@ class MessageRepository(
     private val relayManager: RelayManager
 ) {
 
-    /**
-     * The Single Source of Truth.
-     * UI should ONLY observe this, never fetch from Firebase directly.
-     */
-    suspend fun getAllMessages(): List<MessageEntity> {
+    // 1. Live Data Stream for UI
+    fun getAllMessages(): Flow<List<MessageEntity>> {
         return messageDao.getAllMessages()
     }
 
-    /**
-     * The Core Logic: "Save Locally First, Then Try Cloud"
-     */
+    // 2. Incoming Messages Listener
+    suspend fun startReceivingMessages() {
+        Log.d("Repo", "Starting receiver...")
+        try {
+            syncService.listenForIncomingMessages().collect { newMessages ->
+                Log.d("Repo", "Received ${newMessages.size} messages from Cloud")
+                newMessages.forEach { message ->
+                    messageDao.insertMessage(message)
+                }
+            }
+        } catch (e: Exception) {
+            Log.e("Repo", "Error receiving messages", e)
+        }
+    }
+
+    // 3. Sending Logic
     suspend fun sendMessage(content: String, senderId: String, receiverId: String) {
-        // 1. Create the message object
         val newMessage = MessageEntity(
             messageId = UUID.randomUUID().toString(),
             senderId = senderId,
             receiverId = receiverId,
             content = content,
             timestamp = System.currentTimeMillis(),
-            status = MessageStatus.QUEUED // Default to QUEUED
+            status = MessageStatus.QUEUED
         )
 
-        // 2. ALWAYS save to local database first (Offline-first guarantee)
+        // Save Locally (UI shows Queued)
         messageDao.insertMessage(newMessage)
-        Log.d("Repo", "Message saved locally: ${newMessage.messageId}")
+        Log.d("Repo", "Message ${newMessage.messageId} saved as QUEUED")
 
-        // 3. Check connectivity
+        // Trigger Sync
         if (connectivityManager.isOnline()) {
-            trySyncMessage(newMessage)
+            Log.d("Repo", "Online detected. Attempting Relay...")
+            relayManager.attemptRelay()
         } else {
-            Log.d("Repo", "Device is offline. Message stays QUEUED.")
+            Log.d("Repo", "Offline. Message stays QUEUED until connection returns.")
         }
     }
 
-    /**
-     * Helper to upload and update status
-     */
-    private suspend fun trySyncMessage(message: MessageEntity) {
-        val success = firebaseService.sendMessage(message)
-        if (success) {
-            // Update local DB to show "Checkmark" (SENT)
-            messageDao.updateStatus(message.messageId, MessageStatus.SENT.name)
-            Log.d("Repo", "Message synced & status updated to SENT")
-        }
-    }
-
-    /**
-     * Called when:
-     * 1. App starts
-     * 2. Connectivity comes back (we will hook this up to a Worker later)
-     */
+    // 4. Retry Logic
     suspend fun retryQueuedMessages() {
-        Log.d("Repo", "Triggering Relay Manager to handle queued messages...")
         relayManager.attemptRelay()
     }
 }

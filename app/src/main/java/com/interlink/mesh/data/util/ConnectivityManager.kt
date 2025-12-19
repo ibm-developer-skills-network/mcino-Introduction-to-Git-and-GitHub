@@ -2,13 +2,10 @@ package com.interlink.mesh.data.util
 
 import kotlinx.coroutines.flow.StateFlow
 
+/** * Interface for observing network connectivity.
+ */
 interface ConnectivityManager {
-    // Current snapshot of state
-    val currentState: ConnectivityState
-
-    // A stream of updates (so the app reacts instantly when net drops)
-    val connectivityState: StateFlow<ConnectivityState>
-    
-    // Check if we are considered "Online" right now
+    val connectivityState: StateFlow<NetworkConnectionState>
+    val currentState: NetworkConnectionState
     fun isOnline(): Boolean
 }

@@ -2,6 +2,7 @@ package com.interlink.mesh.data.local.dao
 
 import androidx.room.*
 import com.interlink.mesh.data.local.entity.MessageEntity
+import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface MessageDao {
@@ -18,7 +19,7 @@ interface MessageDao {
 
     // Fetch all messages ordered by timestamp
     @Query("SELECT * FROM messages ORDER BY timestamp ASC")
-    suspend fun getAllMessages(): List<MessageEntity>
+    fun getAllMessages(): Flow<List<MessageEntity>>
 
     @Delete
     suspend fun deleteMessage(message: MessageEntity)

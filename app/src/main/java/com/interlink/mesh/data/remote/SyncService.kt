@@ -53,7 +53,7 @@ class SyncService {
                                 receiverId = data["receiverId"] as? String ?: "Broadcast",
                                 content = data["content"] as? String ?: "",
                                 timestamp = (data["timestamp"] as? Long) ?: System.currentTimeMillis(),
-                                status = MessageStatus.DELIVERED // It came from cloud, so it is Delivered
+                                status = MessageStatus.SENT // It came from cloud, so it is Delivered
                             )
                             incomingMessages.add(message)
                         } catch (err: Exception) {
