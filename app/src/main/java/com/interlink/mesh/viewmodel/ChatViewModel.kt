@@ -1,89 +1,94 @@
 package com.interlink.mesh.viewmodel
 
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.interlink.mesh.data.local.entity.MessageEntity
+import com.interlink.mesh.data.model.MessageStatus
 import com.interlink.mesh.data.repository.MessageRepository
-import com.interlink.mesh.data.util.AndroidConnectivityManager
-import com.interlink.mesh.data.util.NetworkConnectionState
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
-import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import java.util.UUID
+import androidx.lifecycle.viewModelScope
+import com.interlink.mesh.data.remote.MeshNetworkManager
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.stateIn
+
 
 class ChatViewModel(
     private val repository: MessageRepository,
-    private val connectivityManager: AndroidConnectivityManager
+    private val meshManager: MeshNetworkManager
 ) : ViewModel() {
-    val messages: StateFlow<List<MessageEntity>> = repository.getAllMessages()
+
+    // --- VARIABLES ---
+    private var _currentUserId: String? = null
+
+    // Tracks which chat is currently open (e.g. "Engineering Group")
+    private val _currentChatId = MutableStateFlow("general")
+    private val _currentChatName = MutableStateFlow("Chat")
+
+    val currentChatName = _currentChatName.asStateFlow()
+
+    // --- FIX #1: SEPARATE CHATS ---
+    // Instead of just giving 'repository.allMessages', we FILTER it.
+    // We combine the "All Messages" list with the "Current Chat ID".
+    // Result: The UI only receives messages belonging to the active chat.
+    val messages = repository.getAllMessages().combine(_currentChatId) { allMessages, currentId ->
+        allMessages.filter { it.chatId == currentId }
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(), emptyList())
+
+    val nearbyUsers = meshManager.nearbyUsers
         .stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5000),
-            initialValue = emptyList()
+            initialValue = emptySet()
         )
 
-    val connectivityStatus: StateFlow<NetworkConnectionState> = connectivityManager.connectivityState
-        .stateIn(viewModelScope, SharingStarted.Lazily, NetworkConnectionState.Offline)
 
-    private val _isDemoMode = MutableStateFlow(false)
-    val isDemoMode: StateFlow<Boolean> = _isDemoMode
+    // --- FUNCTIONS ---
 
-    private var _currentUserId: String = "Unknown_User"
-    val currentUserId: String
-        get() = _currentUserId
-
-
-    init {
-        // This starts the "Radio Receiver" to listen for cloud messages
+    fun setUserIdentity(userId: String) {
+        _currentUserId = userId
+        // Start listening for incoming messages for this user
         viewModelScope.launch {
             try {
-                repository.startReceivingMessages()
+                repository.startReceivingMessages(userId)
             } catch (e: Exception) {
-                // Log error if sync fails
                 e.printStackTrace()
             }
         }
     }
 
-    fun setUserIdentity(userId: String) {
-        _currentUserId = userId
+    fun setActiveChat(chatId: String, chatName: String) {
+        _currentChatId.value = chatId
+        _currentChatName.value = chatName
     }
 
     fun sendMessage(content: String) {
         if (content.isBlank()) return
 
         viewModelScope.launch {
-            val senderId = _currentUserId
-            val receiverId = "Class_A"
+            val targetId = _currentChatId.value
+            val senderId = _currentUserId ?: "Unknown"
 
-            // 👇 Just send it. No need to reload messages manually anymore!
-            repository.sendMessage(content, senderId, receiverId)
-        }
-    }
+            // --- FIX #2: ALIGNMENT (RIGHT SIDE) ---
+            val msg = MessageEntity(
+                messageId = UUID.randomUUID().toString(),
+                senderId = senderId,
+                receiverId = targetId,
+                content = content,
+                timestamp = System.currentTimeMillis(),
+                status = MessageStatus.QUEUED,
 
-    fun toggleDemoMode() {
-        val newState = !_isDemoMode.value
-        _isDemoMode.value = newState
-        connectivityManager.setSimulatedOffline(newState)
-
-        if (!newState) {
-            viewModelScope.launch {
-                repository.retryQueuedMessages()
-            }
+                // These 3 lines fix the "Left Side" and "Wrong Chat" bugs
+                chatId = targetId,   // 1. Tags it for this specific room
+                isMe = true,         // 2. Forces it to the RIGHT side
+                senderName = senderId
+            )
+            repository.sendMessage(msg)
         }
-    }
-}
-class ChatViewModelFactory(
-    private val repository: MessageRepository,
-    private val connectivityManager: AndroidConnectivityManager
-) : ViewModelProvider.Factory {
-    override fun <T : ViewModel> create(modelClass: Class<T>): T {
-        if (modelClass.isAssignableFrom(ChatViewModel::class.java)) {
-            @Suppress("UNCHECKED_CAST")
-            return ChatViewModel(repository, connectivityManager) as T
-        }
-        throw IllegalArgumentException("Unknown ViewModel class")
     }
 }

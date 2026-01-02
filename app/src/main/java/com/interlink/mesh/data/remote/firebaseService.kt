@@ -28,4 +28,14 @@ class FirebaseService {
             false
         }
     }
+    fun saveUser(user: com.interlink.mesh.data.model.User) {
+        // We use 'username' as the document ID so we don't get duplicates
+        db.collection("users").document(user.username).set(user)
+            .addOnSuccessListener {
+                android.util.Log.d("Firebase", "User saved successfully")
+            }
+            .addOnFailureListener { e ->
+                android.util.Log.e("Firebase", "Error saving user", e)
+            }
+    }
 }

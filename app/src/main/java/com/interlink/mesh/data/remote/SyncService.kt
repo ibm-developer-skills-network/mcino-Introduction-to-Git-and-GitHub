@@ -10,70 +10,57 @@ import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
 
-class SyncService {
+class SyncService(private val firebaseService: FirebaseService) {
 
     private val db = FirebaseFirestore.getInstance()
 
-    /**
-     * Opens a Live Connection to Firestore.
-     * Whenever a new message appears in the cloud, this function instantly "emits" it.
-     *
-     * We use Kotlin Flow (callbackFlow) to handle the stream of data safely.
-     */
-    fun listenForIncomingMessages(): Flow<List<MessageEntity>> = callbackFlow {
-        Log.d("SyncService", "Starting live listener for messages...")
+    // Pass 'currentUserId' so we know which messages are ours!
+    fun listenForIncomingMessages(currentUserId: String): Flow<List<MessageEntity>> = callbackFlow {
+        Log.d("SyncService", "Starting live listener...")
 
-        // 1. Define the query
-        // For Hackathon: Listen to ALL messages (easiest to demo).
-        // For Production: You would filter by .whereEqualTo("receiverId", myUserId)
         val query = db.collection("messages")
-            //.whereEqualTo("receiverId", "Student_1") // Uncomment this later if you want privacy
 
-        // 2. Attach the listener
-        val registration: ListenerRegistration = query.addSnapshotListener { snapshots, e ->
-            if (e != null) {
-                Log.e("SyncService", "Listen failed.", e)
-                return@addSnapshotListener
-            }
+        val registration = query.addSnapshotListener { snapshots, e ->
+            if (e != null) return@addSnapshotListener
 
             val incomingMessages = mutableListOf<MessageEntity>()
 
-            if (snapshots != null) {
-                for (change in snapshots.documentChanges) {
-                    // We only care about NEWLY ADDED messages
-                    if (change.type == DocumentChange.Type.ADDED) {
-                        try {
-                            val data = change.document.data
-                            
-                            // Convert Firestore data back to our MessageEntity
-                            // We use safe calls (?.) to prevent crashes if fields are missing
-                            val message = MessageEntity(
-                                messageId = change.document.id,
-                                senderId = data["senderId"] as? String ?: "Unknown",
-                                receiverId = data["receiverId"] as? String ?: "Broadcast",
-                                content = data["content"] as? String ?: "",
-                                timestamp = (data["timestamp"] as? Long) ?: System.currentTimeMillis(),
-                                status = MessageStatus.SENT // It came from cloud, so it is Delivered
-                            )
-                            incomingMessages.add(message)
-                        } catch (err: Exception) {
-                            Log.e("SyncService", "Error parsing message", err)
-                        }
-                    }
+            snapshots?.documentChanges?.forEach { change ->
+                if (change.type == DocumentChange.Type.ADDED) {
+                    val data = change.document.data
+                    val senderId = data["senderId"] as? String ?: "Unknown"
+
+                    // --- FIX 1: Detect if this message is from ME ---
+                    // If senderId matches my ID, it is 'Me' (Right Side)
+                    val isMyMessage = (senderId == currentUserId)
+
+                    val message = MessageEntity(
+                        messageId = change.document.id,
+                        senderId = senderId,
+                        receiverId = data["receiverId"] as? String ?: "Broadcast",
+                        content = data["content"] as? String ?: "",
+                        timestamp = (data["timestamp"] as? Long) ?: System.currentTimeMillis(),
+                        status = MessageStatus.SENT,
+
+                        // --- FIX 2: Correct Chat ID ---
+                        // If we are sender, chat ID is receiver. If we are receiver, chat ID is sender.
+                        // Ideally, just trust the field 'chatId' from Firebase
+                        chatId = data["chatId"] as? String ?: "general",
+
+                        // --- FIX 3: Correct 'isMe' logic ---
+                        isMe = isMyMessage,
+
+                        senderName = data["senderName"] as? String ?: "Unknown"
+                    )
+                    incomingMessages.add(message)
                 }
             }
 
-            // 3. Send the new messages to whoever is listening (The Repository)
             if (incomingMessages.isNotEmpty()) {
-                Log.d("SyncService", "Received ${incomingMessages.size} new messages from Cloud")
                 trySend(incomingMessages)
             }
         }
 
-        // 4. Cleanup: When the app stops listening, close the connection
-        awaitClose {
-            Log.d("SyncService", "Stopping live listener")
-            registration.remove()
-        }
+        awaitClose { registration.remove() }
     }
 }

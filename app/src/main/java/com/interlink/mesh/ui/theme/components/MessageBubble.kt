@@ -2,7 +2,12 @@ package com.interlink.mesh.ui.theme.components
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.DoneAll
+import androidx.compose.material.icons.filled.Schedule
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -11,63 +16,121 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.interlink.mesh.data.model.MessageStatus
 
 @Composable
 fun MessageBubble(
-    message: String,
+    senderName: String,
+    timestamp: String,
+    content: String,
     isSentByMe: Boolean,
-    status: MessageStatus = MessageStatus.SENT // Default for received messages
+    status: String = "sent"
 ) {
-    // Colors: Purple for me, Gray for others
-    val bubbleColor = if (isSentByMe) Color(0xFF6200EE) else Color(0xFFE0E0E0)
-    val textColor = if (isSentByMe) Color.White else Color.Black
-    val alignment = if (isSentByMe) Alignment.End else Alignment.Start
+    // 1. Main alignment for the whole row
+    val alignment = if (isSentByMe) Alignment.CenterEnd else Alignment.CenterStart
 
-    // Shape: Round all corners except the one "pointing" to the user
-    val bubbleShape = if (isSentByMe) {
-        RoundedCornerShape(topStart = 16.dp, topEnd = 4.dp, bottomStart = 16.dp, bottomEnd = 16.dp)
-    } else {
-        RoundedCornerShape(topStart = 4.dp, topEnd = 16.dp, bottomStart = 16.dp, bottomEnd = 16.dp)
-    }
+    // 2. Text alignment inside the bubble
+    val horizontalAlignment = if (isSentByMe) Alignment.End else Alignment.Start
 
-    Column(
+    Box(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = 4.dp), // Spacing between messages
-        horizontalAlignment = alignment
+            .padding(vertical = 8.dp),
+        contentAlignment = alignment
     ) {
-        Box(
-            modifier = Modifier
-                .widthIn(max = 280.dp) // Don't let bubble stretch too wide
-                .background(bubbleColor, bubbleShape)
-                .padding(12.dp)
+        Row(
+            modifier = Modifier.fillMaxWidth(0.95f), // Slightly wider to fit content
+            horizontalArrangement = if (isSentByMe) Arrangement.End else Arrangement.Start,
+            verticalAlignment = Alignment.Top // Keep top alignment
         ) {
-            Column {
-                // The actual message text
-                Text(
-                    text = message,
-                    color = textColor,
-                    fontSize = 16.sp
-                )
+            // --- LEFT AVATAR (For Others) ---
+            if (!isSentByMe) {
+                ProfileAvatar(senderName.take(1))
+                Spacer(modifier = Modifier.width(12.dp))
+            }
 
-                // The "Offline/Online" Status Indicator
-                // Only show this for messages I sent
-                if (isSentByMe) {
-                    Spacer(modifier = Modifier.height(4.dp))
-
-                    val statusText = if (status == MessageStatus.SENT) "✔ Sent" else "🕒 Queued"
-                    val statusAlpha = 0.7f
-
-                    Text(
-                        text = statusText,
-                        fontSize = 10.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = textColor.copy(alpha = statusAlpha),
-                        modifier = Modifier.align(Alignment.End)
-                    )
+            // --- MESSAGE CONTENT COLUMN ---
+            // Fix: Add 'weight(1f, fill = false)' to prevent overlap with Avatar
+            Column(
+                modifier = Modifier.weight(1f, fill = false),
+                horizontalAlignment = horizontalAlignment
+            ) {
+                // Header Row
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = if (isSentByMe) Arrangement.End else Arrangement.Start
+                ) {
+                    if (isSentByMe) {
+                        // My Header: Status -> Time -> "You"
+                        StatusIcon(status)
+                        Spacer(modifier = Modifier.width(4.dp))
+                        Text(timestamp, fontSize = 11.sp, color = Color.Gray)
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text("You", fontWeight = FontWeight.Bold, fontSize = 14.sp, color = Color.Black)
+                    } else {
+                        // Other's Header: Name -> Time
+                        Text(senderName, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = Color.Black)
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(timestamp, fontSize = 11.sp, color = Color.Gray)
+                    }
                 }
+
+                Spacer(modifier = Modifier.height(4.dp))
+
+                // Message Body
+                Text(
+                    text = content,
+                    color = Color(0xFF444444),
+                    fontSize = 16.sp,
+                    lineHeight = 22.sp,
+                    fontWeight = FontWeight.Normal,
+                    // Fix: Ensure text aligns correctly for multiline
+                    textAlign = if (isSentByMe) androidx.compose.ui.text.style.TextAlign.End else androidx.compose.ui.text.style.TextAlign.Start
+                )
+            }
+
+            // --- RIGHT AVATAR (For Me) ---
+            if (isSentByMe) {
+                // This Spacer ensures the text never touches the avatar
+                Spacer(modifier = Modifier.width(12.dp))
+                ProfileAvatar("Me")
             }
         }
+    }
+}
+
+// --- Helper Functions ---
+@Composable
+fun StatusIcon(status: String) {
+    val icon = when (status.lowercase()) {
+        "queued", "pending" -> Icons.Default.Schedule
+        "sent" -> Icons.Default.Check
+        "delivered" -> Icons.Default.DoneAll
+        else -> Icons.Default.Check
+    }
+
+    val iconColor = if (status.lowercase() == "queued") Color.Red else Color(0xFF00C853)
+
+    Icon(
+        imageVector = icon,
+        contentDescription = status,
+        modifier = Modifier.size(14.dp),
+        tint = iconColor
+    )
+}
+
+@Composable
+fun ProfileAvatar(letter: String) {
+    Box(
+        modifier = Modifier
+            .size(40.dp)
+            .background(Color(0xFF2C2C2C), CircleShape),
+        contentAlignment = Alignment.Center
+    ) {
+        Text(
+            text = letter.take(2).uppercase(), // Limit to 2 chars (e.g. "ME")
+            color = Color.White,
+            fontSize = 12.sp, // Slightly smaller font to fit circle
+            fontWeight = FontWeight.Bold
+        )
     }
 }

@@ -1,4 +1,9 @@
 package com.interlink.mesh.data.model
 
-enum class UserRole {
-}
+data class User(
+    val username: String,
+    val fullName: String,
+    val studentId: String,
+    val email: String,
+    val lastLogin: Long = System.currentTimeMillis()
+)

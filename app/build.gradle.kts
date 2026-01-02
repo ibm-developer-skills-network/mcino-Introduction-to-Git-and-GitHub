@@ -4,7 +4,7 @@ plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
-    alias(libs.plugins.ksp) // <--- Add this
+    alias(libs.plugins.ksp)
     id("com.google.gms.google-services")
 }
 
@@ -54,11 +54,8 @@ dependencies {
     implementation(libs.androidx.compose.ui.tooling.preview)
     implementation(libs.androidx.compose.material3)
     implementation(libs.androidx.activity.compose)
-    // Compose Foundation (for ClickableText, etc.)
     implementation("androidx.compose.foundation:foundation")
-    // Material Icons (Mic, CameraAlt, etc.)
     implementation("androidx.compose.material:material-icons-extended")
-    // Room (database)
     implementation("androidx.room:room-runtime:2.6.1")
     implementation("androidx.room:room-ktx:2.6.1")
     ksp("androidx.room:room-compiler:2.6.1")
@@ -73,4 +70,6 @@ dependencies {
     implementation("com.google.firebase:firebase-firestore")
     implementation("androidx.work:work-runtime-ktx:2.8.1")
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.8.7")
+    implementation("com.google.android.gms:play-services-nearby:19.3.0")
+    implementation("com.google.code.gson:gson:2.10.1")
 }

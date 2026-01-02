@@ -30,7 +30,7 @@ class RelayManager(
         }
 
         // 2. Fetch all stuck messages
-        val stuckMessages = messageDao.getMessagesByStatus(MessageStatus.QUEUED.name)
+        val stuckMessages = messageDao.getMessagesByStatus(listOf(MessageStatus.QUEUED))
         
         if (stuckMessages.isEmpty()) {
             return
@@ -44,7 +44,7 @@ class RelayManager(
             
             if (success) {
                 // Mark as SENT so we don't try again
-                messageDao.updateStatus(message.messageId, MessageStatus.SENT.name)
+                messageDao.updateMessageStatus(message.messageId, MessageStatus.SENT)
                 Log.d("RelayManager", "Successfully relayed message: ${message.messageId}")
             } else {
                 Log.e("RelayManager", "Failed to relay message: ${message.messageId}")

@@ -1,11 +1,11 @@
 package com.interlink.mesh.data.model
 
-/**
- * Represents the lifecycle state of a message.
- */
 enum class MessageStatus {
-    QUEUED,      // Stored locally, waiting for network
-    SENT,        // Uploaded to backend
-    DELIVERED,   // Received by target
-    FAILED       // Delivery attempt failed
+    SENT,           // Successfully reached Cloud or Destination
+    DELIVERED,      // Recipient confirmed receipt
+    READ,           // Recipient opened it
+    FAILED,         // Failed to send
+    QUEUED,         // Waiting for internet (Cloud mode)
+    PENDING_RELAY,  // Waiting for a neighbor (Mesh mode)
+    RELAYED         // Successfully passed to a neighbor
 }
