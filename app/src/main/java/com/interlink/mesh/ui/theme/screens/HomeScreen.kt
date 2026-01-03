@@ -5,6 +5,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -15,6 +16,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -24,7 +26,9 @@ import com.interlink.mesh.viewmodel.ChatViewModel
 fun HomeScreen(
     viewModel: ChatViewModel,
     onNavigateToChat: () -> Unit,
-    chatViewModel: ChatViewModel
+    chatViewModel: ChatViewModel,
+    nearbyUsers: List<com.interlink.mesh.data.remote.DiscoveredUser>,
+    onUserClick: (String, String) -> Unit
 ) {
     Scaffold(
         bottomBar = { BottomNavigationBar(onNavigateToChat) }
@@ -75,13 +79,41 @@ fun HomeScreen(
 
             Spacer(modifier = Modifier.height(24.dp))
 
-            // --- 3. Nearby Campus List (Horizontal) ---
+            // --- 3. Nearby Devices List (Dynamic Mesh Discovery) ---
+            Text(
+                text = "Nearby on Mesh",
+                modifier = Modifier.padding(horizontal = 24.dp),
+                fontSize = 14.sp,
+                fontWeight = FontWeight.Bold,
+                color = Color.Gray
+            )
+
+            Spacer(modifier = Modifier.height(8.dp))
+
             LazyRow(
                 contentPadding = PaddingValues(horizontal = 24.dp),
                 horizontalArrangement = Arrangement.spacedBy(16.dp)
             ) {
-                item { CampusItem("Refer", "Campus") }
-                items(4) { CampusItem("Nearby", "Nearby") }
+                // The Dynamic Mesh items
+                if (nearbyUsers.isEmpty()) {
+                    item {
+                        CampusItem(
+                            name = "Searching...",
+                            label = "Mesh Active",
+                            icon = Icons.Default.WifiTethering, // Uses Wifi icon as Radar
+                            onClick = {}
+                        )
+                    }
+                } else {
+                    items(nearbyUsers) { user ->
+                        CampusItem(
+                            name = user.name,
+                            label = "Student",
+                            icon = Icons.Default.Person,
+                            onClick = { onUserClick(user.endpointId, user.name) }
+                        )
+                    }
+                }
             }
 
             Spacer(modifier = Modifier.height(24.dp))
@@ -132,16 +164,21 @@ fun HomeScreen(
 }
 
 @Composable
-fun CampusItem(name: String, label: String) {
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+fun CampusItem(name: String, label: String, onClick: () -> Unit, icon: ImageVector) {
+    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.clickable { onClick() }) {
         Box(
             modifier = Modifier
                 .size(64.dp)
                 .clip(CircleShape)
-                .background(Color.LightGray)
+                .background(if (name == "Searching...") Color.LightGray.copy(alpha = 0.4f) else Color(0xFFE0E0E0))
         ) {
             // Placeholder for the campus images
-            Icon(Icons.Default.LocationCity, contentDescription = null, modifier = Modifier.align(Alignment.Center))
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                modifier = Modifier.align(Alignment.Center),
+                tint = if (name == "Searching...") Color.Gray else Color.Black
+            )
         }
         Spacer(modifier = Modifier.height(8.dp))
         Text(text = name, fontSize = 16.sp, fontWeight = FontWeight.Medium)

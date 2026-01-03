@@ -114,11 +114,18 @@ class MainActivity : ComponentActivity() {
                     "home" -> {
                         HomeScreen(
                             chatViewModel = mainViewModel,
+                            nearbyUsers = discoveredNearbyUsers.toList(),
                             onNavigateToChat = {
                                 // CHANGED: Now goes to the LIST of chats, not directly to chat
                                 currentScreen = "chat_list"
                             },
-                            viewModel = mainViewModel
+                            viewModel = mainViewModel,
+                            onUserClick = { targetId, targetName ->
+                                val myId = prefs.getString("user_id", "Me") ?: "Me"
+                                val privateChatId = if (myId < targetId) "${myId}_${targetId}" else "${targetId}_${myId}"
+                                mainViewModel.setActiveChat(privateChatId, targetName)
+                                currentScreen = "chat"
+                            }
                         )
                     }
 

@@ -10,6 +10,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Send
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -20,7 +21,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.interlink.mesh.viewmodel.ChatViewModel
-import androidx.compose.material.icons.filled.Add
+import com.interlink.mesh.data.local.entity.MessageEntity
+import kotlin.math.abs
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -30,6 +32,10 @@ fun ChatScreen(
 ) {
     val messages by viewModel.messages.collectAsState()
     val chatName by viewModel.currentChatName.collectAsState()
+
+    // Check if we are in the special Confessions room
+    val isConfessions = (chatName == "Secret Confessions" || chatName.contains("Confession"))
+
     var text by remember { mutableStateOf("") }
     val listState = rememberLazyListState()
 
@@ -39,14 +45,24 @@ fun ChatScreen(
     }
 
     Scaffold(
-        containerColor = Color.White, // 1. Clean White Background
+        containerColor = if (isConfessions) Color(0xFFFFF8E1) else Color.White, // Light yellow tint for confessions
         topBar = {
             CenterAlignedTopAppBar(
                 title = {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text(chatName, fontWeight = FontWeight.Bold, color = Color.Black, fontSize = 18.sp)
-                        // Optional "Active" tag like your screenshot
-                        Text("Active", color = Color(0xFF00C853), fontSize = 12.sp)
+                        // Dynamic Title based on room type
+                        Text(
+                            text = if (isConfessions) "🤫 Secret Confessions" else chatName,
+                            fontWeight = FontWeight.Bold,
+                            color = Color.Black,
+                            fontSize = 18.sp
+                        )
+                        // Dynamic Subtitle
+                        Text(
+                            text = if (isConfessions) "Identity Hidden" else "Active",
+                            color = if (isConfessions) Color.Gray else Color(0xFF00C853),
+                            fontSize = 12.sp
+                        )
                     }
                 },
                 navigationIcon = {
@@ -54,11 +70,13 @@ fun ChatScreen(
                         Icon(Icons.Default.ArrowBack, "Back", tint = Color.Black)
                     }
                 },
-                colors = TopAppBarDefaults.centerAlignedTopAppBarColors(containerColor = Color.White)
+                colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
+                    containerColor = if (isConfessions) Color(0xFFFFF8E1) else Color.White
+                )
             )
         },
         bottomBar = {
-            // 2. Grey Pill Input Bar (Like Screenshot)
+            // 2. Grey Pill Input Bar (Your existing style)
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -78,7 +96,12 @@ fun ChatScreen(
                         value = text,
                         onValueChange = { text = it },
                         modifier = Modifier.weight(1f),
-                        placeholder = { Text("Type a message...", color = Color.Gray) },
+                        placeholder = {
+                            Text(
+                                if (isConfessions) "Spill the tea..." else "Type a message...",
+                                color = Color.Gray
+                            )
+                        },
                         colors = TextFieldDefaults.colors(
                             focusedContainerColor = Color.Transparent,
                             unfocusedContainerColor = Color.Transparent,
@@ -97,7 +120,12 @@ fun ChatScreen(
                             }
                         }
                     ) {
-                        Icon(Icons.Default.Send, "Send", tint = Color.Black)
+                        // Change send button color in confession mode for visual feedback
+                        Icon(
+                            Icons.Default.Send,
+                            "Send",
+                            tint = if (isConfessions) Color(0xFFFF9800) else Color.Black
+                        )
                     }
                 }
             }
@@ -109,17 +137,28 @@ fun ChatScreen(
                 .padding(padding)
                 .fillMaxSize()
                 .padding(horizontal = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(20.dp) // 3. Spacing to prevent "mesh up"
+            verticalArrangement = Arrangement.spacedBy(20.dp)
         ) {
             items(messages) { msg ->
-                ChatItem(msg)
+                ChatItem(msg, isConfessionMode = isConfessions)
             }
         }
     }
 }
 
 @Composable
-fun ChatItem(msg: com.interlink.mesh.data.local.entity.MessageEntity) {
+fun ChatItem(msg: MessageEntity, isConfessionMode: Boolean) {
+    // Determine Identity & Color
+    val (displayName, avatarColor) = if (isConfessionMode && !msg.isMe) {
+        // Generate Desi Alias for others in Confession mode
+        getDesiIdentity(msg.senderId)
+    } else {
+        // Default behavior
+        val name = msg.senderName ?: "Student"
+        val color = Color.Black
+        name to color
+    }
+
     // 4. Alignment Logic
     Row(
         modifier = Modifier.fillMaxWidth(),
@@ -128,39 +167,70 @@ fun ChatItem(msg: com.interlink.mesh.data.local.entity.MessageEntity) {
     ) {
         // --- RECEIVED MESSAGE (Avatar Left) ---
         if (!msg.isMe) {
-            Avatar(label = msg.senderName.take(1).uppercase())
+            // Use the calculated display name (Alias or Real Name) and Color
+            Avatar(label = displayName.take(1).uppercase(), backgroundColor = avatarColor)
             Spacer(modifier = Modifier.width(12.dp))
             Column {
-                Text(msg.senderName, fontWeight = FontWeight.Bold, color = Color.Black, fontSize = 14.sp)
+                Text(
+                    text = displayName,
+                    fontWeight = FontWeight.Bold,
+                    color = if (isConfessionMode) avatarColor else Color.Black,
+                    fontSize = 14.sp
+                )
                 Spacer(modifier = Modifier.height(4.dp))
-                Text(msg.content, color = Color.DarkGray, fontSize = 16.sp) // No Bubble, just text
+                Text(msg.content, color = Color.DarkGray, fontSize = 16.sp)
             }
         }
 
         // --- SENT MESSAGE (Avatar Right) ---
         else {
             Column(horizontalAlignment = Alignment.End) {
-                // No name for "Me" usually, just the text
                 Text(msg.content, color = Color.Black, fontSize = 16.sp)
-
-                // Optional: Timestamp or Status could go here
-                Text("10:15 AM", color = Color.LightGray, fontSize = 10.sp)
+                // Optional: Timestamp logic
+                Text("Just now", color = Color.LightGray, fontSize = 10.sp)
             }
             Spacer(modifier = Modifier.width(12.dp))
-            Avatar(label = "Me") // Avatar on Right
+            Avatar(label = "Me", backgroundColor = Color.Black)
         }
     }
 }
 
 @Composable
-fun Avatar(label: String) {
+fun Avatar(label: String, backgroundColor: Color) {
     Box(
         modifier = Modifier
             .size(40.dp)
             .clip(CircleShape)
-            .background(Color.Black), // Black Avatar like screenshot
+            .background(backgroundColor),
         contentAlignment = Alignment.Center
     ) {
-        Text(text = label, color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+        // Handle names that might be just one letter
+        val text = if (label.isNotEmpty()) label.take(1) else "?"
+        Text(text = text, color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold)
     }
+}
+
+// --- HELPER: DESI IDENTITY GENERATOR ---
+fun getDesiIdentity(userId: String): Pair<String, Color> {
+    val identities = listOf(
+        "Proxy King", "Chai Addict", "Backbencher", "Maggi Chef",
+        "Zero Attendance", "Library Ghost", "Savage Senior", "Crush Hunter",
+        "Gully Boy", "Vibe Checker", "Assignment Copier", "Sleepy Head"
+    )
+
+    val colors = listOf(
+        Color(0xFFE91E63),
+        Color(0xFF9C27B0),
+        Color(0xFF673AB7),
+        Color(0xFF3F51B5),
+        Color(0xFF009688),
+        Color(0xFF4CAF50),
+        Color(0xFFFF5722),
+        Color(0xFF795548)
+    )
+
+    val index = abs(userId.hashCode()) % identities.size
+    val colorIndex = abs(userId.hashCode()) % colors.size
+
+    return identities[index] to colors[colorIndex]
 }

@@ -14,15 +14,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.interlink.mesh.data.remote.MeshNetworkManager
+import com.interlink.mesh.data.remote.DiscoveredUser
 
-// --- Dummy Data (Same as before) ---
+// --- Dummy Data ---
 data class ChatPreview(
     val id: String,
     val name: String,
@@ -33,6 +32,10 @@ data class ChatPreview(
 )
 
 val sampleChats = listOf(
+    // 1. ADDED: The Special Confessions Chat (ID matches logic in ChatScreen)
+    ChatPreview("confessions", "Secret Confessions", "Tap to confess anonymously...", "LIVE", 99, true),
+
+    // Existing chats
     ChatPreview("1", "Engineering Group", "Alex: The hackathon starts at 9!", "10:30 AM", 3, true),
     ChatPreview("2", "Sarah Jenkins", "Did you get the notes?", "10:15 AM", 1, false),
     ChatPreview("3", "Design Team", "Nina: Check the new logo draft.", "9:45 AM", 0, true),
@@ -45,15 +48,14 @@ val sampleChats = listOf(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ChatListScreen(
-    nearbyUsers: List<MeshNetworkManager.DiscoveredUser>,
+    nearbyUsers: List<DiscoveredUser>,
     onChatClick: (String) -> Unit,
     onBack: () -> Unit
 ) {
     // Light Theme Colors
-    val backgroundColor = Color(0xFFF9F9F9) // Very light grey for background
-    val cardColor = Color.White             // Pure white for cards
+    val backgroundColor = Color(0xFFF9F9F9)
+    val cardColor = Color.White
     val primaryTextColor = Color.Black
-    val secondaryTextColor = Color.Gray
 
     Scaffold(
         containerColor = backgroundColor,
@@ -72,7 +74,6 @@ fun ChatListScreen(
                 },
                 navigationIcon = {
                     IconButton(onClick = { onBack() }) {
-                        // Change Icon to Black
                         Icon(Icons.Default.ArrowBack, contentDescription = "Back", tint = primaryTextColor)
                     }
                 }
@@ -80,9 +81,9 @@ fun ChatListScreen(
         },
         bottomBar = {
             NavigationBar(
-                containerColor = Color.White, // White bottom bar
+                containerColor = Color.White,
                 contentColor = Color.Gray,
-                tonalElevation = 8.dp // Slight shadow so it separates from list
+                tonalElevation = 8.dp
             ) {
                 NavigationBarItem(
                     selected = false,
@@ -100,7 +101,7 @@ fun ChatListScreen(
                         Box(
                             modifier = Modifier
                                 .size(48.dp)
-                                .background(Color.Black, CircleShape), // Black button pops on white
+                                .background(Color.Black, CircleShape),
                             contentAlignment = Alignment.Center
                         ) {
                             Icon(Icons.Default.Add, "New Chat", tint = Color.White)
@@ -114,7 +115,7 @@ fun ChatListScreen(
                     icon = { Icon(Icons.Default.ChatBubble, "Chats") },
                     colors = NavigationBarItemDefaults.colors(
                         indicatorColor = Color.Transparent,
-                        selectedIconColor = Color.Black // Active icon is Black
+                        selectedIconColor = Color.Black
                     )
                 )
             }
@@ -146,11 +147,15 @@ fun ChatListItem(
     textColor: Color,
     onClick: () -> Unit
 ) {
+    // Visual logic for Confessions
+    val isConfessions = chat.id == "confessions"
+    val avatarBg = if (isConfessions) Color(0xFFFF9800) else Color(0xFFEEEEEE) // Orange for Confessions
+    val lastMessageColor = if (isConfessions) Color(0xFFFF9800) else Color.Gray
+
     Card(
         onClick = onClick,
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(containerColor = cardColor),
-        // Add a soft shadow to make the white card pop against the light grey background
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
         modifier = Modifier.fillMaxWidth().height(80.dp)
     ) {
@@ -163,10 +168,13 @@ fun ChatListItem(
                 modifier = Modifier
                     .size(50.dp)
                     .clip(CircleShape)
-                    .background(Color(0xFFEEEEEE)), // Light Grey placeholder
+                    .background(avatarBg),
                 contentAlignment = Alignment.Center
             ) {
-                if (chat.isGroup) {
+                if (isConfessions) {
+                    // Special Emoji for Confessions
+                    Text("🤫", fontSize = 22.sp)
+                } else if (chat.isGroup) {
                     Icon(Icons.Default.Groups, null, tint = Color.Gray)
                 } else {
                     Text(
@@ -184,7 +192,7 @@ fun ChatListItem(
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = chat.name,
-                    color = textColor, // Black
+                    color = textColor,
                     fontWeight = FontWeight.Bold,
                     fontSize = 16.sp,
                     maxLines = 1,
@@ -193,9 +201,10 @@ fun ChatListItem(
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
                     text = chat.lastMessage,
-                    color = Color.Gray,
+                    color = lastMessageColor, // Highlighted text for confessions
                     fontSize = 14.sp,
                     maxLines = 1,
+                    fontWeight = if (isConfessions) FontWeight.Medium else FontWeight.Normal,
                     overflow = TextOverflow.Ellipsis
                 )
             }
@@ -214,7 +223,7 @@ fun ChatListItem(
                     Box(
                         modifier = Modifier
                             .size(22.dp)
-                            .background(Color(0xFF00C853), CircleShape), // Green Badge
+                            .background(Color(0xFF00C853), CircleShape),
                         contentAlignment = Alignment.Center
                     ) {
                         Text(

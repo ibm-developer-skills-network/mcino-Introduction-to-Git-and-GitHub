@@ -14,12 +14,12 @@ import com.google.android.gms.nearby.connection.DiscoveryOptions
 import com.google.android.gms.nearby.connection.EndpointDiscoveryCallback
 import kotlinx.coroutines.flow.asStateFlow
 
+
+data class DiscoveredUser(val endpointId: String, val name: String)
 class MeshNetworkManager(private val context: Context) {
 
     private val TAG = "MeshNetworkManager"
     private val connectedEndpoints = mutableListOf<String>()
-    // 1. Data model for a found person
-    data class DiscoveredUser(val endpointId: String, val name: String)
 
     // 2. The list that the UI will observe
     private val _nearbyUsers = kotlinx.coroutines.flow.MutableStateFlow<Set<DiscoveredUser>>(emptySet())
