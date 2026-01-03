@@ -16,6 +16,8 @@ import androidx.lifecycle.viewModelScope
 import com.interlink.mesh.data.remote.MeshNetworkManager
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.flow
 
 
 class ChatViewModel(
@@ -24,7 +26,8 @@ class ChatViewModel(
 ) : ViewModel() {
 
     // --- VARIABLES ---
-    private var _currentUserId: String? = null
+    private var _currentUserId = MutableStateFlow("")
+    val currentUserId = _currentUserId.asStateFlow()
 
     // Tracks which chat is currently open (e.g. "Engineering Group")
     private val _currentChatId = MutableStateFlow("general")
@@ -32,26 +35,49 @@ class ChatViewModel(
 
     val currentChatName = _currentChatName.asStateFlow()
 
-    // --- FIX #1: SEPARATE CHATS ---
-    // Instead of just giving 'repository.allMessages', we FILTER it.
-    // We combine the "All Messages" list with the "Current Chat ID".
-    // Result: The UI only receives messages belonging to the active chat.
-    val messages = repository.getAllMessages().combine(_currentChatId) { allMessages, currentId ->
-        allMessages.filter { it.chatId == currentId }
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(), emptyList())
-
     val nearbyUsers = meshManager.nearbyUsers
         .stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5000),
             initialValue = emptySet()
         )
+    private val confessionTtl = 60 * 1000L // 1 Minute Time-To-Live
+
+    // This ticks every 5 seconds to force the UI to refresh and remove old messages
+    private val timeTicker = flow {
+        while (true) {
+            emit(System.currentTimeMillis())
+            delay(5000)
+        }
+    }
+
+    // --- 5. MAIN MESSAGE STREAM ---
+    // Combines Database + Chat Choice + Time
+    val messages = combine(
+        repository.getAllMessages(),
+        _currentChatId,
+        timeTicker
+    ) { allMessages, currentId, now ->
+
+        allMessages.filter { msg ->
+            // Rule A: Must belong to current chat
+            if (msg.chatId != currentId) return@filter false
+
+            // Rule B: If Confessions, check Expiry
+            if (currentId == "confessions") {
+                val isExpired = (now - msg.timestamp) > confessionTtl
+                !isExpired // Hide if expired
+            } else {
+                true // Show everything else
+            }
+        }
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
 
     // --- FUNCTIONS ---
 
     fun setUserIdentity(userId: String) {
-        _currentUserId = userId
+        _currentUserId.value = userId
         // Start listening for incoming messages for this user
         viewModelScope.launch {
             try {
@@ -72,9 +98,8 @@ class ChatViewModel(
 
         viewModelScope.launch {
             val targetId = _currentChatId.value
-            val senderId = _currentUserId ?: "Unknown"
+            val senderId = _currentUserId.value.ifBlank { "Unknown" }
 
-            // --- FIX #2: ALIGNMENT (RIGHT SIDE) ---
             val msg = MessageEntity(
                 messageId = UUID.randomUUID().toString(),
                 senderId = senderId,
@@ -82,10 +107,8 @@ class ChatViewModel(
                 content = content,
                 timestamp = System.currentTimeMillis(),
                 status = MessageStatus.QUEUED,
-
-                // These 3 lines fix the "Left Side" and "Wrong Chat" bugs
-                chatId = targetId,   // 1. Tags it for this specific room
-                isMe = true,         // 2. Forces it to the RIGHT side
+                chatId = targetId,
+                isMe = true,
                 senderName = senderId
             )
             repository.sendMessage(msg)

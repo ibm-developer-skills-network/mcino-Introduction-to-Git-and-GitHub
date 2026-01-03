@@ -23,6 +23,8 @@ import androidx.compose.ui.unit.sp
 import com.interlink.mesh.viewmodel.ChatViewModel
 import com.interlink.mesh.data.local.entity.MessageEntity
 import kotlin.math.abs
+import androidx.compose.material.icons.filled.Star
+import androidx.compose.animation.core.*
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -32,9 +34,16 @@ fun ChatScreen(
 ) {
     val messages by viewModel.messages.collectAsState()
     val chatName by viewModel.currentChatName.collectAsState()
+    val nearbyUsers by viewModel.nearbyUsers.collectAsState()
+    val myId by viewModel.currentUserId.collectAsState()
 
     // Check if we are in the special Confessions room
     val isConfessions = (chatName == "Secret Confessions" || chatName.contains("Confession"))
+    val (myAlias, myColor, _) = if (isConfessions && myId.isNotEmpty()) {
+        getDesiIdentity(myId)
+    } else {
+        Triple("", Color.Black, null)
+    }
 
     var text by remember { mutableStateOf("") }
     val listState = rememberLazyListState()
@@ -58,11 +67,16 @@ fun ChatScreen(
                             fontSize = 18.sp
                         )
                         // Dynamic Subtitle
-                        Text(
-                            text = if (isConfessions) "Identity Hidden" else "Active",
-                            color = if (isConfessions) Color.Gray else Color(0xFF00C853),
-                            fontSize = 12.sp
-                        )
+                        if (isConfessions) {
+                            Text(
+                                text = "You appear as: $myAlias", // <--- THE FIX
+                                color = myColor, // <--- Show it in YOUR color
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 12.sp
+                            )
+                        } else {
+                            Text("Active", color = Color(0xFF00C853), fontSize = 12.sp)
+                        }
                     }
                 },
                 navigationIcon = {
@@ -140,53 +154,100 @@ fun ChatScreen(
             verticalArrangement = Arrangement.spacedBy(20.dp)
         ) {
             items(messages) { msg ->
-                ChatItem(msg, isConfessionMode = isConfessions)
+                val isSenderNearby = nearbyUsers.any { it.name == msg.senderId }
+                ChatItem(msg, isConfessionMode = isConfessions, isNearby = isSenderNearby)
             }
         }
     }
 }
 
 @Composable
-fun ChatItem(msg: MessageEntity, isConfessionMode: Boolean) {
-    // Determine Identity & Color
-    val (displayName, avatarColor) = if (isConfessionMode && !msg.isMe) {
-        // Generate Desi Alias for others in Confession mode
+fun ChatItem(msg: MessageEntity, isConfessionMode: Boolean, isNearby: Boolean) {
+    // 1. CHANGE: Logic now returns a Triple (Name, Color, Badge?)
+    val (displayName, avatarColor, tierBadge) = if (isConfessionMode && !msg.isMe) {
         getDesiIdentity(msg.senderId)
     } else {
-        // Default behavior
-        val name = msg.senderName ?: "Student"
-        val color = Color.Black
-        name to color
+        // Standard chat
+        val name = msg.senderName
+        Triple(name, Color.Black, null)
     }
+    val infiniteTransition = rememberInfiniteTransition(label = "pulse")
+    val alpha by infiniteTransition.animateFloat(
+        initialValue = 0.5f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(1000, easing = LinearEasing),
+            repeatMode = RepeatMode.Reverse
+        ), label = "glow"
+    )
 
-    // 4. Alignment Logic
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = if (msg.isMe) Arrangement.End else Arrangement.Start,
         verticalAlignment = Alignment.Top
     ) {
-        // --- RECEIVED MESSAGE (Avatar Left) ---
+        // --- RECEIVED MESSAGE ---
         if (!msg.isMe) {
-            // Use the calculated display name (Alias or Real Name) and Color
             Avatar(label = displayName.take(1).uppercase(), backgroundColor = avatarColor)
             Spacer(modifier = Modifier.width(12.dp))
+            Box(contentAlignment = Alignment.Center) {
+
+                // If nearby, draw a pulsing neon circle BEHIND the avatar
+                if (isNearby) {
+                    Box(
+                        modifier = Modifier
+                            .size(48.dp) // Slightly larger than avatar (40.dp)
+                            .clip(CircleShape)
+                            .background(
+                                // Neon Green/Blue Glow
+                                Color(0xFF00E5FF).copy(alpha = alpha)
+                            )
+                    )
+                }
+
+                // The Normal Avatar
+                Avatar(label = displayName.take(1).uppercase(), backgroundColor = avatarColor)
+            }
+
+            Spacer(modifier = Modifier.width(12.dp))
+
             Column {
-                Text(
-                    text = displayName,
-                    fontWeight = FontWeight.Bold,
-                    color = if (isConfessionMode) avatarColor else Color.Black,
-                    fontSize = 14.sp
-                )
+                // 2. CHANGE: Added Row to support the Star Icon
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        text = displayName,
+                        fontWeight = FontWeight.Bold,
+                        color = if (isConfessionMode) avatarColor else Color.Black,
+                        fontSize = 14.sp
+                    )
+
+                    // 3. CHANGE: Render the Badge if it exists
+                    if (tierBadge != null) {
+                        Spacer(modifier = Modifier.width(4.dp))
+                        Icon(
+                            imageVector = Icons.Default.Star,
+                            contentDescription = "Legend",
+                            tint = Color(0xFFFFD700), // Gold Color
+                            modifier = Modifier.size(14.dp)
+                        )
+                        Text(
+                            text = tierBadge,
+                            fontSize = 10.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = Color(0xFFFFD700)
+                        )
+                    }
+                }
+
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(msg.content, color = Color.DarkGray, fontSize = 16.sp)
             }
         }
 
-        // --- SENT MESSAGE (Avatar Right) ---
+        // --- SENT MESSAGE ---
         else {
             Column(horizontalAlignment = Alignment.End) {
                 Text(msg.content, color = Color.Black, fontSize = 16.sp)
-                // Optional: Timestamp logic
                 Text("Just now", color = Color.LightGray, fontSize = 10.sp)
             }
             Spacer(modifier = Modifier.width(12.dp))
@@ -211,7 +272,7 @@ fun Avatar(label: String, backgroundColor: Color) {
 }
 
 // --- HELPER: DESI IDENTITY GENERATOR ---
-fun getDesiIdentity(userId: String): Pair<String, Color> {
+fun getDesiIdentity(userId: String): Triple<String, Color, String?> {
     val identities = listOf(
         "Proxy King", "Chai Addict", "Backbencher", "Maggi Chef",
         "Zero Attendance", "Library Ghost", "Savage Senior", "Crush Hunter",
@@ -231,6 +292,10 @@ fun getDesiIdentity(userId: String): Pair<String, Color> {
 
     val index = abs(userId.hashCode()) % identities.size
     val colorIndex = abs(userId.hashCode()) % colors.size
+    val isLegend = kotlin.math.abs(userId.hashCode()) % 5 == 0
 
-    return identities[index] to colors[colorIndex]
+    val finalName = if (isLegend) "Legendary ${identities[index]}" else identities[index]
+    val badge = if (isLegend) "PRO" else null // The badge text
+
+    return Triple(finalName, colors[colorIndex], badge)
 }
