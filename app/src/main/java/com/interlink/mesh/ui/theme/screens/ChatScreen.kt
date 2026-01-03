@@ -11,6 +11,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Send
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -23,7 +24,6 @@ import androidx.compose.ui.unit.sp
 import com.interlink.mesh.viewmodel.ChatViewModel
 import com.interlink.mesh.data.local.entity.MessageEntity
 import kotlin.math.abs
-import androidx.compose.material.icons.filled.Star
 import androidx.compose.animation.core.*
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -48,29 +48,28 @@ fun ChatScreen(
     var text by remember { mutableStateOf("") }
     val listState = rememberLazyListState()
 
-    // Auto-scroll
+    // Auto-scroll logic
     LaunchedEffect(messages.size) {
         if (messages.isNotEmpty()) listState.animateScrollToItem(messages.size - 1)
     }
 
     Scaffold(
-        containerColor = if (isConfessions) Color(0xFFFFF8E1) else Color.White, // Light yellow tint for confessions
+        modifier = Modifier.imePadding(), // Keeps keyboard from covering input
+        containerColor = if (isConfessions) Color(0xFFFFF8E1) else Color.White,
         topBar = {
             CenterAlignedTopAppBar(
                 title = {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        // Dynamic Title based on room type
                         Text(
                             text = if (isConfessions) "🤫 Secret Confessions" else chatName,
                             fontWeight = FontWeight.Bold,
                             color = Color.Black,
                             fontSize = 18.sp
                         )
-                        // Dynamic Subtitle
                         if (isConfessions) {
                             Text(
-                                text = "You appear as: $myAlias", // <--- THE FIX
-                                color = myColor, // <--- Show it in YOUR color
+                                text = "You appear as: $myAlias",
+                                color = myColor,
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 12.sp
                             )
@@ -90,7 +89,6 @@ fun ChatScreen(
             )
         },
         bottomBar = {
-            // 2. Grey Pill Input Bar (Your existing style)
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -134,7 +132,6 @@ fun ChatScreen(
                             }
                         }
                     ) {
-                        // Change send button color in confession mode for visual feedback
                         Icon(
                             Icons.Default.Send,
                             "Send",
@@ -151,7 +148,7 @@ fun ChatScreen(
                 .padding(padding)
                 .fillMaxSize()
                 .padding(horizontal = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(20.dp)
+            verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             items(messages) { msg ->
                 val isSenderNearby = nearbyUsers.any { it.name == msg.senderId }
@@ -163,14 +160,14 @@ fun ChatScreen(
 
 @Composable
 fun ChatItem(msg: MessageEntity, isConfessionMode: Boolean, isNearby: Boolean) {
-    // 1. CHANGE: Logic now returns a Triple (Name, Color, Badge?)
     val (displayName, avatarColor, tierBadge) = if (isConfessionMode && !msg.isMe) {
         getDesiIdentity(msg.senderId)
     } else {
-        // Standard chat
-        val name = msg.senderName
+        val name = msg.senderName ?: "Student"
         Triple(name, Color.Black, null)
     }
+
+    // Pulse Animation for Nearby Users
     val infiniteTransition = rememberInfiniteTransition(label = "pulse")
     val alpha by infiniteTransition.animateFloat(
         initialValue = 0.5f,
@@ -181,6 +178,16 @@ fun ChatItem(msg: MessageEntity, isConfessionMode: Boolean, isNearby: Boolean) {
         ), label = "glow"
     )
 
+    // Bubble Colors
+    val bubbleColor = if (msg.isMe) {
+        if (isConfessionMode) Color(0xFFFFB74D) else Color(0xFFF0F0F0) // Orange for Confession, Grey for Normal
+    } else {
+        Color.White // Always white for received
+    }
+
+    // Text Color
+    val textColor = Color.Black
+
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = if (msg.isMe) Arrangement.End else Arrangement.Start,
@@ -188,31 +195,26 @@ fun ChatItem(msg: MessageEntity, isConfessionMode: Boolean, isNearby: Boolean) {
     ) {
         // --- RECEIVED MESSAGE ---
         if (!msg.isMe) {
-            Avatar(label = displayName.take(1).uppercase(), backgroundColor = avatarColor)
-            Spacer(modifier = Modifier.width(12.dp))
-            Box(contentAlignment = Alignment.Center) {
+            // FIX: Removed the duplicate Avatar call here.
 
-                // If nearby, draw a pulsing neon circle BEHIND the avatar
+            Box(contentAlignment = Alignment.Center) {
+                // Glow Effect
                 if (isNearby) {
                     Box(
                         modifier = Modifier
-                            .size(48.dp) // Slightly larger than avatar (40.dp)
+                            .size(48.dp)
                             .clip(CircleShape)
-                            .background(
-                                // Neon Green/Blue Glow
-                                Color(0xFF00E5FF).copy(alpha = alpha)
-                            )
+                            .background(Color(0xFF00E5FF).copy(alpha = alpha))
                     )
                 }
-
-                // The Normal Avatar
+                // Single Avatar
                 Avatar(label = displayName.take(1).uppercase(), backgroundColor = avatarColor)
             }
 
             Spacer(modifier = Modifier.width(12.dp))
 
             Column {
-                // 2. CHANGE: Added Row to support the Star Icon
+                // Name & Badge Row
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
                         text = displayName,
@@ -220,14 +222,12 @@ fun ChatItem(msg: MessageEntity, isConfessionMode: Boolean, isNearby: Boolean) {
                         color = if (isConfessionMode) avatarColor else Color.Black,
                         fontSize = 14.sp
                     )
-
-                    // 3. CHANGE: Render the Badge if it exists
                     if (tierBadge != null) {
                         Spacer(modifier = Modifier.width(4.dp))
                         Icon(
                             imageVector = Icons.Default.Star,
                             contentDescription = "Legend",
-                            tint = Color(0xFFFFD700), // Gold Color
+                            tint = Color(0xFFFFD700),
                             modifier = Modifier.size(14.dp)
                         )
                         Text(
@@ -240,15 +240,50 @@ fun ChatItem(msg: MessageEntity, isConfessionMode: Boolean, isNearby: Boolean) {
                 }
 
                 Spacer(modifier = Modifier.height(4.dp))
-                Text(msg.content, color = Color.DarkGray, fontSize = 16.sp)
+
+                // FIX: Added Surface Bubble so text is visible on colored backgrounds
+                Surface(
+                    color = bubbleColor,
+                    shape = RoundedCornerShape(
+                        topStart = 0.dp, // Flat corner near avatar
+                        topEnd = 16.dp,
+                        bottomEnd = 16.dp,
+                        bottomStart = 16.dp
+                    ),
+                    shadowElevation = 1.dp
+                ) {
+                    Text(
+                        text = msg.content,
+                        color = textColor,
+                        fontSize = 16.sp,
+                        modifier = Modifier.padding(12.dp)
+                    )
+                }
             }
         }
 
         // --- SENT MESSAGE ---
         else {
             Column(horizontalAlignment = Alignment.End) {
-                Text(msg.content, color = Color.Black, fontSize = 16.sp)
-                Text("Just now", color = Color.LightGray, fontSize = 10.sp)
+                // FIX: Added Surface Bubble
+                Surface(
+                    color = bubbleColor,
+                    shape = RoundedCornerShape(
+                        topStart = 16.dp,
+                        topEnd = 0.dp, // Flat corner near avatar
+                        bottomStart = 16.dp,
+                        bottomEnd = 16.dp
+                    ),
+                    shadowElevation = 1.dp
+                ) {
+                    Text(
+                        text = msg.content,
+                        color = textColor,
+                        fontSize = 16.sp,
+                        modifier = Modifier.padding(12.dp)
+                    )
+                }
+                Text("Just now", color = Color.LightGray, fontSize = 10.sp, modifier = Modifier.padding(top = 2.dp))
             }
             Spacer(modifier = Modifier.width(12.dp))
             Avatar(label = "Me", backgroundColor = Color.Black)
@@ -265,7 +300,6 @@ fun Avatar(label: String, backgroundColor: Color) {
             .background(backgroundColor),
         contentAlignment = Alignment.Center
     ) {
-        // Handle names that might be just one letter
         val text = if (label.isNotEmpty()) label.take(1) else "?"
         Text(text = text, color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold)
     }

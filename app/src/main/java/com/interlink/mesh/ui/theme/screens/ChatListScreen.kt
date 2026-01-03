@@ -32,17 +32,17 @@ data class ChatPreview(
 )
 
 val sampleChats = listOf(
-    // 1. ADDED: The Special Confessions Chat (ID matches logic in ChatScreen)
-    ChatPreview("confessions", "Secret Confessions", "Tap to confess anonymously...", "LIVE", 99, true),
+    // SPECIAL
+    ChatPreview("confessions", "Secret Confessions", "Tap to confess...", "LIVE", 99, true),
 
-    // Existing chats
-    ChatPreview("1", "Engineering Group", "Alex: The hackathon starts at 9!", "10:30 AM", 3, true),
-    ChatPreview("2", "Sarah Jenkins", "Did you get the notes?", "10:15 AM", 1, false),
-    ChatPreview("3", "Design Team", "Nina: Check the new logo draft.", "9:45 AM", 0, true),
-    ChatPreview("4", "Mark Thompson", "See you in class.", "Yesterday", 0, false),
-    ChatPreview("5", "Dr. Sharma (HOD)", "Please submit the report by Friday.", "Yesterday", 0, false),
-    ChatPreview("6", "Library Committee", "Meeting postponed to 4 PM.", "2 days ago", 5, true),
-    ChatPreview("7", "Emily R.", "Thanks!", "2 days ago", 0, false),
+    // GROUPS (Prefix with 'group_')
+    ChatPreview("group_engineering", "Engineering Group", "Alex: Hackathon starts at 9!", "10:30 AM", 3, true),
+    ChatPreview("group_design", "Design Team", "Nina: Check the logo.", "9:45 AM", 0, true),
+    ChatPreview("group_library", "Library Committee", "Meeting postponed.", "2 days ago", 5, true),
+
+    // DIRECT MESSAGES (Simulated Users)
+    ChatPreview("user_sarah", "Sarah Jenkins", "Did you get notes?", "10:15 AM", 1, false),
+    ChatPreview("user_hod", "Dr. Sharma (HOD)", "Submit report by Friday.", "Yesterday", 0, false)
 )
 
 @OptIn(ExperimentalMaterial3Api::class)

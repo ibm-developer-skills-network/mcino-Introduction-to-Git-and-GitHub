@@ -53,26 +53,34 @@ class MessageRepository(
 
     // 3. SEND FUNCTION (Updated for Mesh)
     suspend fun sendMessage(message: MessageEntity) {
-        val finalMessage = if (message.receiverId != "global" && message.receiverId != "confessions") {
+
+        // LOGIC: Is this a "Fixed Room" (Group/Confessions) or a "Dynamic Private Chat"?
+        val isFixedRoom = message.receiverId == "confessions" ||
+                message.receiverId.startsWith("group_") ||
+                // For the hardcoded 'user_' samples, treat them as rooms so they work instantly for the demo
+                message.receiverId.startsWith("user_")
+
+        val finalMessage = if (isFixedRoom) {
+            // Case A: It's a Group/Fixed Chat. DO NOT CHANGE THE ID.
+            message
+        } else {
+            // Case B: It's a Mesh Peer (Private 1-on-1).
+            // We must sort IDs to ensure both phones generate the same Chat ID (A_B)
             val myId = message.senderId
             val targetId = message.receiverId
             val privateChatId = if (myId < targetId) "${myId}_${targetId}" else "${targetId}_${myId}"
 
             message.copy(chatId = privateChatId)
-        } else {
-            message
         }
 
         // 2. Save Locally
         messageDao.insertMessage(finalMessage)
         Log.d("Repo", "Message saved for Chat: ${finalMessage.chatId}")
 
-        // 3. Routing Logic (Your existing logic)
+        // 3. Routing
         if (connectivityManager.isOnline()) {
-            Log.d("Repo", "Online: Attempting Cloud Relay...")
             relayManager.attemptRelay()
         } else {
-            Log.d("Repo", "Offline: Sending via Mesh...")
             sendViaMesh(finalMessage)
         }
     }
