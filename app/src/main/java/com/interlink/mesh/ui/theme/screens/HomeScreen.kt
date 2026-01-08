@@ -24,10 +24,10 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.interlink.mesh.util.NotificationUtils // Import the util we created
+import com.interlink.mesh.util.NotificationUtils
 import com.interlink.mesh.viewmodel.ChatViewModel
 
-// ... (Your existing Data Models: CampusAlert, AlertPriority, sampleAlerts) ...
+// ... (Data Models remain the same) ...
 data class CampusAlert(
     val title: String,
     val description: String,
@@ -38,9 +38,9 @@ enum class AlertPriority { NORMAL, HIGH }
 
 val sampleAlerts = listOf(
     CampusAlert("Server Crash", "Exam results delayed. Panic accordingly.", "2 hrs ago", AlertPriority.HIGH),
-    CampusAlert("Hackathon Registration", "Last day to register for Interlink!", "5 hrs ago", AlertPriority.NORMAL),
-    CampusAlert("Canteen Update", "Samosas are back in stock.", "Just now", AlertPriority.NORMAL),
-    CampusAlert("Lost Identity", "Someone left their ID card in Lab 3.", "Yesterday", AlertPriority.NORMAL)
+    CampusAlert("Event Reminder", "\"Introduction to AI\" seminar. Free snacks (snacks may be imaginary).", "5 hrs ago", AlertPriority.NORMAL),
+    CampusAlert("Supply Drop: Samosas", "Fresh stock at Canteen. 50 units only. Survival of the fastest.", "Just now", AlertPriority.NORMAL),
+    CampusAlert("Lost Identity", "Found: Gautam's ID Card in Lab 3. Bring a chocolate bar to negotiate its release.", "Yesterday", AlertPriority.NORMAL)
 )
 
 @Composable
@@ -53,11 +53,8 @@ fun HomeScreen(
 ) {
     var selectedTab by remember { mutableStateOf(0) }
 
-    // Context and Haptics for the Summon Button
     val context = LocalContext.current
     val haptic = LocalHapticFeedback.current
-
-    // Get User Name for the notification (Simulated retrieval)
     val prefs = context.getSharedPreferences("app_prefs", android.content.Context.MODE_PRIVATE)
     val userName = prefs.getString("full_name", "The Protagonist") ?: "The Protagonist"
 
@@ -66,26 +63,22 @@ fun HomeScreen(
             BottomNavigationBar(
                 onChatClick = onNavigateToChat,
                 onSummonClick = {
-                    // 1. THE FEEL: Heavy Haptic Feedback
                     haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-
-                    // 2. VISUAL FEEDBACK: Toast
                     Toast.makeText(context, "Summoning Minions...", Toast.LENGTH_SHORT).show()
-
-                    // 3. THE ACTION: Simulate Notification
                     NotificationUtils.showSummonNotification(context, userName)
+                },
+                onSearchClick = {
+                    Toast.makeText(context, "Search Screen coming soon...", Toast.LENGTH_SHORT).show()
                 }
             )
         }
     ) { paddingValues ->
-        // ... (Rest of your existing Column code remains unchanged) ...
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(paddingValues)
                 .background(Color(0xFFF5F5F5))
         ) {
-            // ... (Top Bar, Search, Nearby, Toggle, List Content) ...
             // --- 1. Custom Top Bar ---
             Row(
                 modifier = Modifier
@@ -108,25 +101,9 @@ fun HomeScreen(
                 )
             }
 
-            // --- 2. Search Bar ---
-            OutlinedTextField(
-                value = "",
-                onValueChange = {},
-                placeholder = { Text("Troubleshooting social skills...") },
-                leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 24.dp),
-                shape = RoundedCornerShape(12.dp),
-                colors = OutlinedTextFieldDefaults.colors(
-                    unfocusedContainerColor = Color.Transparent,
-                    focusedContainerColor = Color.Transparent
-                )
-            )
+            Spacer(modifier = Modifier.height(16.dp))
 
-            Spacer(modifier = Modifier.height(24.dp))
-
-            // --- 3. Nearby Devices List ---
+            // --- 2. Nearby Devices List ---
             Text(
                 text = "Nearby NPCs",
                 modifier = Modifier.padding(horizontal = 24.dp),
@@ -164,7 +141,7 @@ fun HomeScreen(
 
             Spacer(modifier = Modifier.height(24.dp))
 
-            // --- 4. TOGGLE (Messages / Alerts) ---
+            // --- 3. TOGGLE (Messages / Alerts) ---
             Box(modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp)) {
                 Row(
                     modifier = Modifier
@@ -196,10 +173,9 @@ fun HomeScreen(
                 }
             }
 
-            // --- 5. LIST CONTENT ---
+            // --- 4. LIST CONTENT ---
             Column(modifier = Modifier.weight(1f)) {
                 if (selectedTab == 0) {
-                    // MESSAGES
                     LazyColumn(
                         modifier = Modifier.fillMaxSize(),
                         contentPadding = PaddingValues(24.dp),
@@ -210,7 +186,6 @@ fun HomeScreen(
                         item { MessageCard("Internet_Explorer", "Bhai, is the assignment due today?", "Yesterday", onClick = onNavigateToChat) }
                     }
                 } else {
-                    // ALERTS (Styled exactly like Messages)
                     LazyColumn(
                         modifier = Modifier.fillMaxSize(),
                         contentPadding = PaddingValues(24.dp),
@@ -226,7 +201,7 @@ fun HomeScreen(
     }
 }
 
-// ... (Your existing Item Components: CampusItem, MessageCard, AlertCard) ...
+// ... (Existing Item Components remain same) ...
 @Composable
 fun CampusItem(name: String, label: String, onClick: () -> Unit, icon: ImageVector) {
     Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.clickable { onClick() }) {
@@ -270,22 +245,19 @@ fun MessageCard(user: String, text: String, time: String, onClick: () -> Unit) {
     }
 }
 
-// --- UPDATED ALERT CARD (Matches MessageCard Style) ---
 @Composable
 fun AlertCard(alert: CampusAlert) {
     Card(
         modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
         shape = RoundedCornerShape(16.dp),
-        // EXACT SAME COLOR AS MESSAGES
         colors = CardDefaults.cardColors(containerColor = Color(0xFFF0F0F0).copy(alpha = 0.6f))
     ) {
         Row(modifier = Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-            // Icon Background Circle (Like Avatar)
             Box(
                 modifier = Modifier
                     .size(40.dp)
                     .clip(CircleShape)
-                    .background(if (alert.priority == AlertPriority.HIGH) Color(0xFFFFEBEE) else Color(0xFFE3F2FD)), // Light Red or Light Blue bg
+                    .background(if (alert.priority == AlertPriority.HIGH) Color(0xFFFFEBEE) else Color(0xFFE3F2FD)),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
@@ -295,9 +267,7 @@ fun AlertCard(alert: CampusAlert) {
                     modifier = Modifier.size(20.dp)
                 )
             }
-
             Spacer(modifier = Modifier.width(12.dp))
-
             Column(modifier = Modifier.weight(1f)) {
                 Row(horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
                     Text(text = alert.title, fontWeight = FontWeight.Bold, fontSize = 14.sp)
@@ -309,24 +279,38 @@ fun AlertCard(alert: CampusAlert) {
     }
 }
 
-// Update the Navigation Bar to accept the click listener
+// --- OPTIMIZED BOTTOM BAR (Lifted & Clean) ---
 @Composable
-fun BottomNavigationBar(onChatClick: () -> Unit, onSummonClick: () -> Unit) { // Added Parameter
-    NavigationBar(containerColor = Color.White, tonalElevation = 8.dp) {
-        NavigationBarItem(icon = { Icon(Icons.Default.Home, null) }, selected = false, onClick = {})
-        NavigationBarItem(icon = { Icon(Icons.Default.Search, null) }, selected = false, onClick = {})
-
-        // THE SUMMON BUTTON
-        FloatingActionButton(
-            onClick = onSummonClick, // Hooked up the lambda
-            shape = CircleShape,
-            containerColor = Color(0xFFE0E0E0),
-            modifier = Modifier.size(48.dp).align(Alignment.CenterVertically)
-        ) {
-            Icon(Icons.Default.Add, contentDescription = "Summon")
+fun BottomNavigationBar(onChatClick: () -> Unit, onSummonClick: () -> Unit, onSearchClick: () -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(Color.White)
+            .padding(horizontal = 48.dp) // Pushed buttons closer to center
+            .padding(top = 12.dp, bottom = 24.dp), // LIFTED UP from bottom edge
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        // 1. Search (Left)
+        IconButton(onClick = onSearchClick, modifier = Modifier.size(40.dp)) {
+            Icon(Icons.Default.Search, contentDescription = "Search", modifier = Modifier.size(24.dp), tint = Color.Gray)
         }
 
-        NavigationBarItem(icon = { Icon(Icons.Default.ChatBubble, null) }, selected = false, onClick = onChatClick)
-        NavigationBarItem(icon = { Icon(Icons.Default.Groups, null) }, selected = false, onClick = {})
+        // 2. Summon Button (Center) - Black & White, Premium Look
+        FloatingActionButton(
+            onClick = onSummonClick,
+            shape = CircleShape,
+            containerColor = Color.Black, // High Contrast
+            contentColor = Color.White,
+            elevation = FloatingActionButtonDefaults.elevation(4.dp),
+            modifier = Modifier.size(48.dp) // Smaller, sleeker size
+        ) {
+            Icon(Icons.Default.Add, contentDescription = "Summon", modifier = Modifier.size(24.dp))
+        }
+
+        // 3. Chat (Right)
+        IconButton(onClick = onChatClick, modifier = Modifier.size(40.dp)) {
+            Icon(Icons.Default.ChatBubble, contentDescription = "Chats", modifier = Modifier.size(24.dp), tint = Color.Gray)
+        }
     }
 }
