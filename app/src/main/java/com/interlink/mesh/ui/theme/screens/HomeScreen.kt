@@ -27,7 +27,7 @@ import androidx.compose.ui.unit.sp
 import com.interlink.mesh.util.NotificationUtils
 import com.interlink.mesh.viewmodel.ChatViewModel
 
-// ... (Data Models remain the same) ...
+// --- DATA MODELS ---
 data class CampusAlert(
     val title: String,
     val description: String,
@@ -47,6 +47,8 @@ val sampleAlerts = listOf(
 fun HomeScreen(
     viewModel: ChatViewModel,
     onNavigateToChat: () -> Unit,
+    onNavigateToSearch: () -> Unit,
+    onNavigateToProfile: () -> Unit, // <--- ADDED PARAMETER
     chatViewModel: ChatViewModel,
     nearbyUsers: List<com.interlink.mesh.data.remote.DiscoveredUser>,
     onUserClick: (String, String) -> Unit
@@ -67,9 +69,7 @@ fun HomeScreen(
                     Toast.makeText(context, "Summoning Minions...", Toast.LENGTH_SHORT).show()
                     NotificationUtils.showSummonNotification(context, userName)
                 },
-                onSearchClick = {
-                    Toast.makeText(context, "Search Screen coming soon...", Toast.LENGTH_SHORT).show()
-                }
+                onSearchClick = onNavigateToSearch
             )
         }
     ) { paddingValues ->
@@ -94,11 +94,15 @@ fun HomeScreen(
                     fontWeight = FontWeight.Bold,
                     color = Color(0xFF2C2C2C)
                 )
-                Icon(
-                    imageVector = Icons.Default.Person,
-                    contentDescription = "Profile",
-                    modifier = Modifier.size(28.dp)
-                )
+
+                // --- CLICKABLE PROFILE ICON ---
+                IconButton(onClick = onNavigateToProfile) {
+                    Icon(
+                        imageVector = Icons.Default.Person,
+                        contentDescription = "Profile",
+                        modifier = Modifier.size(28.dp)
+                    )
+                }
             }
 
             Spacer(modifier = Modifier.height(16.dp))
@@ -176,6 +180,7 @@ fun HomeScreen(
             // --- 4. LIST CONTENT ---
             Column(modifier = Modifier.weight(1f)) {
                 if (selectedTab == 0) {
+                    // MESSAGES
                     LazyColumn(
                         modifier = Modifier.fillMaxSize(),
                         contentPadding = PaddingValues(24.dp),
@@ -186,6 +191,7 @@ fun HomeScreen(
                         item { MessageCard("Internet_Explorer", "Bhai, is the assignment due today?", "Yesterday", onClick = onNavigateToChat) }
                     }
                 } else {
+                    // ALERTS
                     LazyColumn(
                         modifier = Modifier.fillMaxSize(),
                         contentPadding = PaddingValues(24.dp),
@@ -201,7 +207,7 @@ fun HomeScreen(
     }
 }
 
-// ... (Existing Item Components remain same) ...
+// ... (Components match previous version) ...
 @Composable
 fun CampusItem(name: String, label: String, onClick: () -> Unit, icon: ImageVector) {
     Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.clickable { onClick() }) {
@@ -279,36 +285,32 @@ fun AlertCard(alert: CampusAlert) {
     }
 }
 
-// --- OPTIMIZED BOTTOM BAR (Lifted & Clean) ---
 @Composable
 fun BottomNavigationBar(onChatClick: () -> Unit, onSummonClick: () -> Unit, onSearchClick: () -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .background(Color.White)
-            .padding(horizontal = 48.dp) // Pushed buttons closer to center
-            .padding(top = 12.dp, bottom = 24.dp), // LIFTED UP from bottom edge
+            .padding(horizontal = 48.dp)
+            .padding(top = 12.dp, bottom = 24.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        // 1. Search (Left)
         IconButton(onClick = onSearchClick, modifier = Modifier.size(40.dp)) {
             Icon(Icons.Default.Search, contentDescription = "Search", modifier = Modifier.size(24.dp), tint = Color.Gray)
         }
 
-        // 2. Summon Button (Center) - Black & White, Premium Look
         FloatingActionButton(
             onClick = onSummonClick,
             shape = CircleShape,
-            containerColor = Color.Black, // High Contrast
+            containerColor = Color.Black,
             contentColor = Color.White,
             elevation = FloatingActionButtonDefaults.elevation(4.dp),
-            modifier = Modifier.size(48.dp) // Smaller, sleeker size
+            modifier = Modifier.size(48.dp)
         ) {
             Icon(Icons.Default.Add, contentDescription = "Summon", modifier = Modifier.size(24.dp))
         }
 
-        // 3. Chat (Right)
         IconButton(onClick = onChatClick, modifier = Modifier.size(40.dp)) {
             Icon(Icons.Default.ChatBubble, contentDescription = "Chats", modifier = Modifier.size(24.dp), tint = Color.Gray)
         }

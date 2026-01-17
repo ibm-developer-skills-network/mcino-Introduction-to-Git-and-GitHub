@@ -22,9 +22,9 @@ import com.interlink.mesh.data.repository.MessageRepository
 import com.interlink.mesh.data.util.AndroidConnectivityManager
 import com.interlink.mesh.ui.theme.CampusMeshTheme
 import com.interlink.mesh.ui.theme.screens.*
+import com.interlink.mesh.util.NotificationUtils
 import com.interlink.mesh.viewmodel.ChatViewModel
 import com.interlink.mesh.viewmodel.ChatViewModelFactory
-import com.interlink.mesh.util.NotificationUtils
 
 class MainActivity : ComponentActivity() {
 
@@ -38,14 +38,17 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    // Rank Helper: Splash(0) -> Login(1) -> Home(2) -> ChatList(3) -> Chat(4)
+    // Rank Helper: Defines "Depth" for sliding animations
+    // Splash(0) -> Login(1) -> Home(2) -> Search/Profile/ChatList(3) -> Chat(4)
     private fun getScreenRank(route: String): Int {
         return when (route) {
             "splash" -> 0
             "login" -> 1
             "home" -> 2
+            "search" -> 3      // Same depth as ChatList
+            "profile" -> 3     // Same depth as ChatList
             "chat_list" -> 3
-            "chat" -> 4
+            "chat" -> 4        // Deepest level
             else -> 2
         }
     }
@@ -53,8 +56,11 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         setTheme(R.style.Theme_Mesh)
         super.onCreate(savedInstanceState)
+
+        // 1. Initialize Notification Channel (Required for Android 8+)
         NotificationUtils.createNotificationChannel(this)
 
+        // --- Dependencies ---
         val context = applicationContext
         val database = AppDatabase.getDatabase(context)
         val connectivityManager = AndroidConnectivityManager(context)
@@ -64,6 +70,7 @@ class MainActivity : ComponentActivity() {
         val savedUser = prefs.getString("user_id", null)
         val meshManager = MeshNetworkManager(this)
 
+        // --- Logic & Repositories ---
         val relayManager = RelayManager(
             messageDao = database.messageDao(),
             firebaseService = firebaseService,
@@ -99,26 +106,22 @@ class MainActivity : ComponentActivity() {
                         val animDuration = 400
 
                         if (initialState == "splash") {
-                            // SPLASH -> APP: Zoom In + Fade Out
+                            // SPLASH -> ANY: Zoom In + Fade Out
                             fadeIn(animationSpec = tween(700)) + scaleIn(initialScale = 0.92f, animationSpec = tween(700)) togetherWith
                                     fadeOut(animationSpec = tween(700))
                         }
                         else if (targetRank > initialRank) {
-                            // FORWARD (Home -> Chat):
-                            // New Screen slides in from Right (On Top)
-                            // Old Screen slides slightly Left (Behind)
+                            // FORWARD: New Screen slides in from Right (On Top), Old Screen slides Left (Behind)
                             (slideInHorizontally(initialOffsetX = { it }, animationSpec = tween(animDuration)) togetherWith
                                     slideOutHorizontally(targetOffsetX = { -it / 3 }, animationSpec = tween(animDuration)) + fadeOut(targetAlpha = 0.9f)).apply {
-                                targetContentZIndex = 1f // Enter screen ON TOP
+                                targetContentZIndex = 1f
                             }
                         }
                         else {
-                            // BACKWARD (Chat -> Home):
-                            // Old Screen (Chat) slides out to Right (On Top)
-                            // New Screen (Home) slides in from Left (Behind)
+                            // BACKWARD: Old Screen slides out to Right (On Top), New Screen slides in from Left (Behind)
                             (slideInHorizontally(initialOffsetX = { -it / 3 }, animationSpec = tween(animDuration)) + fadeIn(initialAlpha = 0.9f) togetherWith
                                     slideOutHorizontally(targetOffsetX = { it }, animationSpec = tween(animDuration))).apply {
-                                targetContentZIndex = -1f // Enter screen BEHIND
+                                targetContentZIndex = -1f
                             }
                         }
                     },
@@ -135,10 +138,9 @@ class MainActivity : ComponentActivity() {
                                         meshManager.startDiscovery()
                                         currentScreen = "home"
                                     } else {
-                                        // Check SDK Version to determine permissions
+                                        // Permissions for Android 12, 13+
                                         val neededPermissions =
                                             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                                                // Android 13+ (Includes Notification Permission)
                                                 arrayOf(
                                                     Manifest.permission.BLUETOOTH_SCAN,
                                                     Manifest.permission.BLUETOOTH_ADVERTISE,
@@ -147,7 +149,6 @@ class MainActivity : ComponentActivity() {
                                                     Manifest.permission.POST_NOTIFICATIONS
                                                 )
                                             } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                                                // Android 12 (Bluetooth + Location)
                                                 arrayOf(
                                                     Manifest.permission.BLUETOOTH_SCAN,
                                                     Manifest.permission.BLUETOOTH_ADVERTISE,
@@ -155,7 +156,6 @@ class MainActivity : ComponentActivity() {
                                                     Manifest.permission.ACCESS_FINE_LOCATION
                                                 )
                                             } else {
-                                                // Android 11 and below (Legacy)
                                                 arrayOf(
                                                     Manifest.permission.BLUETOOTH,
                                                     Manifest.permission.ACCESS_FINE_LOCATION
@@ -190,42 +190,66 @@ class MainActivity : ComponentActivity() {
                             HomeScreen(
                                 chatViewModel = mainViewModel,
                                 nearbyUsers = discoveredNearbyUsers.toList(),
-                                onNavigateToChat = {
-                                    currentScreen = "chat_list"
-                                },
                                 viewModel = mainViewModel,
+                                // Navigation Actions
+                                onNavigateToChat = { currentScreen = "chat_list" },
+                                onNavigateToSearch = { currentScreen = "search" },
+                                onNavigateToProfile = { currentScreen = "profile" },
+
                                 onUserClick = { targetId, targetName ->
                                     val myId = prefs.getString("user_id", "Me") ?: "Me"
-                                    val privateChatId =
-                                        if (myId < targetId) "${myId}_${targetId}" else "${targetId}_${myId}"
+                                    val privateChatId = if (myId < targetId) "${myId}_${targetId}" else "${targetId}_${myId}"
                                     mainViewModel.setActiveChat(privateChatId, targetName)
                                     currentScreen = "chat"
                                 }
                             )
                         }
 
+                        // --- NEW SCREENS ---
+
+                        "search" -> {
+                            SearchScreen(
+                                onBack = { currentScreen = "home" },
+                                onUserClick = { targetId, targetName ->
+                                    // Start chat from search
+                                    val myId = prefs.getString("user_id", "Me") ?: "Me"
+                                    val privateChatId = if (myId < targetId) "${myId}_${targetId}" else "${targetId}_${myId}"
+                                    mainViewModel.setActiveChat(privateChatId, targetName)
+                                    currentScreen = "chat"
+                                }
+                            )
+                        }
+
+                        "profile" -> {
+                            ProfileScreen(
+                                onBack = { currentScreen = "home" },
+                                onLogout = {
+                                    prefs.edit().clear().apply()
+                                    // Optional: Stop meshManager here
+                                    currentScreen = "login"
+                                }
+                            )
+                        }
+
+                        // --- CHAT FLOW ---
+
                         "chat_list" -> {
                             ChatListScreen(
                                 nearbyUsers = discoveredNearbyUsers.toList(),
                                 onChatClick = { chatId ->
-                                    val clickedChat =
-                                        com.interlink.mesh.ui.theme.screens.sampleChats.find { it.id == chatId }
+                                    val clickedChat = com.interlink.mesh.ui.theme.screens.sampleChats.find { it.id == chatId }
                                     val name = clickedChat?.name ?: "Chat"
                                     mainViewModel.setActiveChat(chatId, name)
                                     currentScreen = "chat"
                                 },
-                                onBack = {
-                                    currentScreen = "home"
-                                }
+                                onBack = { currentScreen = "home" }
                             )
                         }
 
                         "chat" -> {
                             ChatScreen(
                                 viewModel = mainViewModel,
-                                onBack = {
-                                    currentScreen = "chat_list"
-                                }
+                                onBack = { currentScreen = "chat_list" }
                             )
                         }
                     }
