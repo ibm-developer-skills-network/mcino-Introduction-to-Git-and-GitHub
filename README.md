@@ -12,5 +12,5 @@ Input:
 Output
    simple interest = p*t*r
 ```
-
+welcome new git
 _© 2022 XYZ, Inc._
