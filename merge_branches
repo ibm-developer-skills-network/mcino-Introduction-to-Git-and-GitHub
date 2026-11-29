@@ -9,3 +9,6 @@ theia@theia-kaihernhern9:/home/project/Centralized-repository-shipping_calculati
   main
 * merge_branches
 theia@theia-kaihernhern9:/home/project/Centralized-repository-shipping_calculations$ 
+theia@theia-kaihernhern9:/home/project/Centralized-repository-shipping_calculations$ git status
+On branch merge_branches
+nothing to commit, working tree clean
