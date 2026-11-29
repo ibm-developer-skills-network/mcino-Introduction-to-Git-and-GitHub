@@ -1,16 +1,19 @@
-# Introduction to Git and GitHub
 
-## Simple Interest Calculator
+# Simple Interest Calculator
 
-A calculator that calculates simple interest given principal, annual rate of interest and time period in years.
+A simple Bash script to calculate simple interest based on the principal amount, annual rate of interest, and time period.
 
-```
-Input:
-   p, principal amount
-   t, time period in years
-   r, annual rate of interest
-Output
-   simple interest = p*t*r
-```
+## Project Description
 
-_© 2022 XYZ, Inc._
+This project provides a simple interest calculator implemented using Bash scripting.
+
+## Usage
+
+Run the script and enter:
+- Principal amount
+- Rate of interest
+- Time period (in years)
+
+The script calculates simple interest using:
+
+Simple Interest = (Principal × Rate × Time) / 100
