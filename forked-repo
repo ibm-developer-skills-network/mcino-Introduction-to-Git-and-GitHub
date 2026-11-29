@@ -1,6 +1,1 @@
-theia@theia-kaihernhern9:/home/project$ git clone https://github.com/ibm-developer-skills-network/Centralized-repository-shipping_calculations.git
-Cloning into 'Centralized-repository-shipping_calculations'...
-remote: Enumerating objects: 37, done.
-remote: Total 37 (delta 0), reused 0 (delta 0), pack-reused 37 (from 1)
-Receiving objects: 100% (37/37), 14.71 KiB | 14.71 MiB/s, done.
-Resolving deltas: 100% (13/13), done.
+curl -s https://api.github.com/repos/<username>/mcino-Introduction-to-Git-and-GitHub | jq -r '.parent.clone_url'
