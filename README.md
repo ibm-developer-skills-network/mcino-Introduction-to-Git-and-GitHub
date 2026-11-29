@@ -17,3 +17,5 @@ Run the script and enter:
 The script calculates simple interest using:
 
 Simple Interest = (Principal × Rate × Time) / 100
+
+Copyright 2023 XYZ, Inc.
