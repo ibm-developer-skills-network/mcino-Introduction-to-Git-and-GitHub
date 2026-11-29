@@ -1,0 +1,11 @@
+theia@theia-kaihernhern9:/home/project$ cd Centralized-repository-shipping_calculations
+theia@theia-kaihernhern9:/home/project/Centralized-repository-shipping_calculations$ git checkout -b merge_branches
+Switched to a new branch 'merge_branches'
+theia@theia-kaihernhern9:/home/project/Centralized-repository-shipping_calculations$ git braches 
+git: 'braches' is not a git command. See 'git --help'.
+theia@theia-kaihernhern9:/home/project/Centralized-repository-shipping_calculations$ git branches
+git: 'branches' is not a git command. See 'git --help'.
+theia@theia-kaihernhern9:/home/project/Centralized-repository-shipping_calculations$ git branch
+  main
+* merge_branches
+theia@theia-kaihernhern9:/home/project/Centralized-repository-shipping_calculations$ 
