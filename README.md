@@ -14,3 +14,5 @@ Output
 ```
 
 _© 2022 XYZ, Inc._
+
+This repository is used for the IBM Introduction to Git and GitHub final project.
