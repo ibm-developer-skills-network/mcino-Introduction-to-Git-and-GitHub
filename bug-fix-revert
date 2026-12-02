@@ -1,0 +1,8 @@
+$ curl -s https://api.github.com/repos/ibm-developer-skills-network/mcino-Introduction-to-Git-and-GitHub/pulls/14111 | grep -E '"html_url": "https://github.com/ibm-developer-skills-network/mcino-Introduction-to-Git-and-GitHub/pull|"state"|"title"|"label"|"full_name"'
+  "html_url": "https://github.com/ibm-developer-skills-network/mcino-Introduction-to-Git-and-GitHub/pull/14111",
+  "state": "open",
+  "title": "Bug fix revert",
+    "label": "HarshadaGadade21:bug-fix-revert",
+      "full_name": "HarshadaGadade21/mcino-Introduction-to-Git-and-GitHub",
+    "label": "ibm-developer-skills-network:main",
+      "full_name": "ibm-developer-skills-network/mcino-Introduction-to-Git-and-GitHub",
