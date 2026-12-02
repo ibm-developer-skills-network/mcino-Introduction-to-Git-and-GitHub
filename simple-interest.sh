@@ -3,8 +3,8 @@
 # Do not use this in production. Sample purpose only.
 
 # Author: Upkar Lidder (IBM)
-# Additional Authors:
-# HarshadaGadade21
+# Addtional Authors:
+# <your Github username>
 
 # Input:
 # p, principal amount
