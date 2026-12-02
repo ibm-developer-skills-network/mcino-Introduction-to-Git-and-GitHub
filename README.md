@@ -13,5 +13,4 @@ Output
    simple interest = p*t*r
 ```
 
-_© 2022 XYZ, Inc._The calculator uses the simple interest formula shown below.
-
+_© 2022 XYZ, Inc._
