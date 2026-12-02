@@ -1,0 +1,8 @@
+$ git branch -a -vv
+  bug-fix-revert                2d134d4 [origin/bug-fix-revert] Revert "Fix typo in simple-interest.sh"
+  bug-fix-typo                  e1d55ac [origin/bug-fix-typo] Fix typo in simple-interest.sh
+* main                          e1d55ac [origin/main] Fix typo in simple-interest.sh
+  remotes/origin/HEAD           -> origin/main
+  remotes/origin/bug-fix-revert 2d134d4 Revert "Fix typo in simple-interest.sh"
+  remotes/origin/bug-fix-typo   e1d55ac Fix typo in simple-interest.sh
+  remotes/origin/main           e1d55ac Fix typo in simple-interest.sh
