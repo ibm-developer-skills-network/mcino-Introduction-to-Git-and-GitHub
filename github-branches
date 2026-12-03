@@ -1,0 +1,9 @@
+Command: git branch -avv
+* bug-fix-revert                83482a1 [origin/bug-fix-revert] Add pull request proof
+  bug-fix-typo                  b721a53 Fix typo
+  main                          b721a53 [origin/main: ahead 1] Fix typo
+  remotes/origin/HEAD           -> origin/main
+  remotes/origin/bug-fix-revert 83482a1 Add pull request proof
+  remotes/origin/main           ad95b0a Create close_pr.yml
+  remotes/upstream/HEAD         -> upstream/main
+  remotes/upstream/main         ad95b0a Create close_pr.yml
