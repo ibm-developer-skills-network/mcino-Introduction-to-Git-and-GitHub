@@ -1,28 +1,8 @@
-﻿**********************
-Début de la transcription Windows PowerShell
-Heure de début : 20261203223229
-Nom d'utilisateur : LAPTOP-ILIEOH1C\lenovo
-Utilisateur runAs :  LAPTOP-ILIEOH1C\lenovo
-Nom de la configuration : 
-Ordinateur : LAPTOP-ILIEOH1C (Microsoft Windows NT 10.0.26300.0)
-Application hôte : C:\WINDOWS\System32\WindowsPowerShell\v1.0\powershell.exe
-ID de processus : 182112
-PSVersion: 5.1.26100.10068
-PSEdition: Desktop
-PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1.26100.10068
-BuildVersion: 10.0.26100.10068
-CLRVersion: 4.0.30319.42000
-WSManStackVersion: 3.0
-PSRemotingProtocolVersion: 2.3
-SerializationVersion: 1.1.0.1
-**********************
-Transcription démarrée, le fichier de sortie est merge_branches
-PS C:\Users\lenovo\Desktop\mcino-Introduction-to-Git-and-GitHub> git checkout main
+git checkout main
+Switched to branch 'main'
 
-PS C:\Users\lenovo\Desktop\mcino-Introduction-to-Git-and-GitHub> git merge bug-fix-typo
-
-PS C:\Users\lenovo\Desktop\mcino-Introduction-to-Git-and-GitHub> Stop-Transcript
-**********************
-Fin de la transcription Windows PowerShell
-Heure de fin : 20261203223250
-**********************
+git merge bug-fix-typo
+Updating 7998a82..b9ffc4c
+Fast-forward
+ README.md | 2 ++
+ 1 file changed, 2 insertions(+)
