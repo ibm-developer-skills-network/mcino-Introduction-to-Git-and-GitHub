@@ -1,0 +1,9 @@
+
+git checkout main
+
+git merge bug-fix-typo
+
+Updating c1f6a68..28c1ee6
+Fast-forward
+ README.md | 1 +
+ 1 file changed, 1 insertion(+)
