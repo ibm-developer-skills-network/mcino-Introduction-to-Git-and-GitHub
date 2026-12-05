@@ -12,4 +12,5 @@ Input:
 Output
    simple interest = p*t*r
 ```
-_© 2022 ABC, Inc._
+
+_© 2022 XYZ, Inc._
