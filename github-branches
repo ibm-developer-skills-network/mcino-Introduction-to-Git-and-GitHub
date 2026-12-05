@@ -1,0 +1,6 @@
+$ git branch -avv
+  bug-fix-typo                4516414 [origin/bug-fix-typo] Fix typo in README
+* main                        19460c7 [origin/main] Add pull request proof
+  remotes/origin/HEAD         -> origin/main
+  remotes/origin/bug-fix-typo 4516414 Fix typo in README
+  remotes/origin/main         19460c7 Add pull request proof
