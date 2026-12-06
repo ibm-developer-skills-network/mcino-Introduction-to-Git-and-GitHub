@@ -1,4 +1,5 @@
 # Introduction to Git and GitHub
+Author: Wiellona Darlene
 
 ## Simple Interest Calculator
 
