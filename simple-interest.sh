@@ -3,7 +3,7 @@
 # Do not use this in production. Sample purpose only.
 
 # Author: Upkar Lidder (IBM)
-# Addtional Authors:
+# Additional Authors:
 # <your Github username>
 
 # Input:
@@ -13,7 +13,6 @@
 
 # Output:
 # simple interest = p*t*r
-
 echo "Enter the principal:"
 read p
 echo "Enter rate of interest per year:"
