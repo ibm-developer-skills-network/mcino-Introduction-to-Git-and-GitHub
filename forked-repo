@@ -1,0 +1,10 @@
+
+COMMAND:
+curl -s https://api.github.com/repos/EuMaryphoria/mcino-Introduction-to-Git-and-Github | grep -E '"fork"|"full_name"'
+
+OUTPUT:
+ "full_name": "EuMaryphoria/mcino-Introduction-to-Git-and-GitHub",
+  "fork": true,
+    "full_name": "ibm-developer-skills-network/mcino-Introduction-to-Git-and-GitHub",
+    
+
