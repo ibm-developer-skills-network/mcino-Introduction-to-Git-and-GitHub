@@ -1,0 +1,18 @@
+Task 9 — GitHub branches and status
+Repository: AiInspireHub/mcino-Introduction-to-Git-and-GitHub
+
+Verified remote branch listing (GitHub repository):
+$ git branch -r
+  origin/bug-fix-revert
+  origin/main
+
+Branch status (compared with origin/main):
+$ git rev-list --left-right --count origin/main...origin/bug-fix-revert
+0	2
+
+Interpretation:
+- origin/main: default branch.
+- origin/bug-fix-revert: exists and is 2 commits ahead of origin/main, 0 commits behind.
+- The bug-fix-revert branch contains the README formula correction.
+
+Note: This is a verified remote-branch inventory and comparison based on GitHub repository data, not a captured local terminal session.
