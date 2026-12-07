@@ -4,3 +4,5 @@ This repository contains the final project for the Introduction to Git and GitHu
 
 It demonstrates basic Git and GitHub operations.
 
+This repository is used for practicing Git commands.
+
