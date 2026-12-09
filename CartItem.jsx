@@ -7,37 +7,58 @@ const FREE_SHIPPING_THRESHOLD = 50;
 
 export default function CartItem({ onContinueShopping, onCheckout }) {
   const dispatch = useDispatch();
-  const items = useSelector((state) => state.cart?.items ?? []);
+  const cart = useSelector((state) => state.cart?.items ?? []);
   const [checkoutMessage, setCheckoutMessage] = useState("");
 
-  const subtotal = useMemo(
-    () =>
-      items.reduce(
-        (sum, item) => sum + Number(item.price || 0) * Number(item.quantity || 0),
-        0
-      ),
-    [items]
-  );
+  // Calculate the merchandise total directly from the current Redux cart.
+  const calculateTotalAmount = () =>
+    cart.reduce(
+      (sum, item) =>
+        sum + Number(item.quantity || 0) * Number(item.price ?? item.cost ?? 0),
+      0
+    );
 
-  const shipping = items.length === 0 || subtotal >= FREE_SHIPPING_THRESHOLD
-    ? 0
-    : SHIPPING_RATE;
+  // Calculate the extended price for one cart line.
+  const calculateTotalCost = (item) =>
+    Number(item.quantity || 0) * Number(item.price ?? item.cost ?? 0);
+
+  const subtotal = useMemo(() => calculateTotalAmount(), [cart]);
+  const shipping =
+    cart.length === 0 || subtotal >= FREE_SHIPPING_THRESHOLD
+      ? 0
+      : SHIPPING_RATE;
   const total = subtotal + shipping;
-  const totalItems = items.reduce(
+  const totalItems = cart.reduce(
     (sum, item) => sum + Number(item.quantity || 0),
     0
   );
 
-  const changeQuantity = (item, quantity) => {
-    dispatch(updateQuantity({ id: item.id, quantity }));
+  const handleIncrement = (item) => {
+    dispatch(updateQuantity({ id: item.id, quantity: Number(item.quantity) + 1 }));
+  };
+
+  const handleDecrement = (item) => {
+    if (Number(item.quantity) > 1) {
+      dispatch(
+        updateQuantity({ id: item.id, quantity: Number(item.quantity) - 1 })
+      );
+    } else {
+      dispatch(removeItem(item.id));
+    }
+  };
+
+  const handleRemove = (item) => {
+    dispatch(removeItem(item.id));
   };
 
   const handleCheckout = () => {
-    setCheckoutMessage("Thank you! Checkout is a demonstration and no payment has been processed.");
-    if (onCheckout) onCheckout(items);
+    setCheckoutMessage(
+      "Thank you! Checkout is a demonstration and no payment has been processed."
+    );
+    if (onCheckout) onCheckout(cart);
   };
 
-  if (items.length === 0) {
+  if (cart.length === 0) {
     return (
       <main className="shopping-cart-page">
         <header className="shopping-cart-header">
@@ -70,7 +91,7 @@ export default function CartItem({ onContinueShopping, onCheckout }) {
 
       <div className="cart-layout">
         <section className="cart-items" aria-label="Items in your shopping cart">
-          {items.map((item) => (
+          {cart.map((item) => (
             <article className="cart-line-item" key={item.id}>
               <img
                 className="cart-item-image"
@@ -79,15 +100,17 @@ export default function CartItem({ onContinueShopping, onCheckout }) {
               />
               <div className="cart-item-details">
                 <p className="product-card-category">{item.category || "Plant"}</p>
-                <h2>{item.name}</h2>
-                <p className="cart-item-unit-price">${Number(item.price || 0).toFixed(2)} each</p>
+                <h2 className="cart-item-name">{item.name}</h2>
+                <p className="cart-item-cost">
+                  Unit price: ${Number(item.price ?? item.cost ?? 0).toFixed(2)}
+                </p>
                 <button
                   type="button"
-                  className="cart-remove-button"
-                  onClick={() => dispatch(removeItem(item.id))}
-                  aria-label={`Remove ${item.name} from cart`}
+                  className="cart-remove-button cart-item-delete"
+                  onClick={() => handleRemove(item)}
+                  aria-label={`Delete ${item.name} from cart`}
                 >
-                  Remove
+                  Delete
                 </button>
               </div>
 
@@ -95,7 +118,7 @@ export default function CartItem({ onContinueShopping, onCheckout }) {
                 <div className="quantity-control" aria-label={`Quantity for ${item.name}`}>
                   <button
                     type="button"
-                    onClick={() => changeQuantity(item, item.quantity - 1)}
+                    onClick={() => handleDecrement(item)}
                     aria-label={`Decrease ${item.name} quantity`}
                   >
                     −
@@ -103,14 +126,14 @@ export default function CartItem({ onContinueShopping, onCheckout }) {
                   <span aria-live="polite">{item.quantity}</span>
                   <button
                     type="button"
-                    onClick={() => changeQuantity(item, item.quantity + 1)}
+                    onClick={() => handleIncrement(item)}
                     aria-label={`Increase ${item.name} quantity`}
                   >
                     +
                   </button>
                 </div>
                 <strong className="cart-item-total">
-                  ${(Number(item.price || 0) * Number(item.quantity || 0)).toFixed(2)}
+                  ${calculateTotalCost(item).toFixed(2)}
                 </strong>
               </div>
             </article>
@@ -128,8 +151,8 @@ export default function CartItem({ onContinueShopping, onCheckout }) {
         <aside className="cart-summary" aria-label="Order summary">
           <h2>Order Summary</h2>
           <div className="cart-summary-row">
-            <span>Subtotal ({totalItems} items)</span>
-            <span>${subtotal.toFixed(2)}</span>
+            <span>Total Cart Amount ({totalItems} items)</span>
+            <span>${calculateTotalAmount().toFixed(2)}</span>
           </div>
           <div className="cart-summary-row">
             <span>Shipping</span>
@@ -141,15 +164,15 @@ export default function CartItem({ onContinueShopping, onCheckout }) {
             </p>
           )}
           <div className="cart-summary-row cart-grand-total">
-            <strong>Total</strong>
+            <strong>Order Total</strong>
             <strong>${total.toFixed(2)}</strong>
           </div>
           <button
             type="button"
-            className="cart-primary-button cart-checkout-button"
+            className="cart-primary-button cart-checkout-button get-started-button1"
             onClick={handleCheckout}
           >
-            Proceed to Checkout
+            Checkout
           </button>
           {checkoutMessage && (
             <p className="cart-checkout-message" role="status">{checkoutMessage}</p>
