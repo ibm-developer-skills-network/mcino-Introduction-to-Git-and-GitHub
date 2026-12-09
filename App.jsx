@@ -9,8 +9,12 @@ export default function App() {
     setShowProductList(true);
   };
 
+  const handleHomeClick = () => {
+    setShowProductList(false);
+  };
+
   if (showProductList) {
-    return <ProductList />;
+    return <ProductList onHome={handleHomeClick} />;
   }
 
   return (
