@@ -1,0 +1,87 @@
+/* Paradise Nursery landing page styles */
+
+:root {
+  --nursery-green: #245b3a;
+  --nursery-cream: #f7f5ed;
+  --nursery-text: #243329;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+  margin: 0;
+}
+
+body {
+  color: var(--nursery-text);
+  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--nursery-cream);
+}
+
+/* Main landing-page hero with a full-width nursery background image. */
+.landing-page {
+  min-height: 100vh;
+  background-image:
+    linear-gradient(
+      90deg,
+      rgba(15,  forty, 24, 0.72) 0%,
+      rgba(15, 40, 24, 0.42) 55%,
+      rgba(15, 40, 24, 0.16) 100%
+    ),
+    url("https://images.unsplash.com/photo-1416879595882-3373a0480b5b?auto=format&fit=crop&w=2000&q=85");
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: cover;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  padding: clamp(2rem, 7vw, 7rem);
+}
+
+/* Content placed over the landing-page background image. */
+.landing-page__content {
+  width: min(100%, 42rem);
+  color: #ffffff;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.28);
+}
+
+.landing-page__content h1 {
+  margin: 0 0 1rem;
+  font-size: clamp(2.5rem, 6vw, 5rem);
+  line-height: 1.05;
+}
+
+.landing-page__content p {
+  max-width: 38rem;
+  font-size: clamp(1rem, 2vw, 1.25rem);
+  line-height: 1.7;
+}
+
+.landing-page__button {
+  display: inline-block;
+  margin-top: 1rem;
+  padding: 0.85rem 1.5rem;
+  border-radius: 999px;
+  background: var(--nursery-green);
+  color: #ffffff;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.landing-page__button:hover,
+.landing-page__button:focus-visible {
+  background: #173e28;
+}
+
+@media (max-width: 640px) {
+  .landing-page {
+    min-height: 85vh;
+    padding: 2rem 1.25rem;
+    background-position: 58% center;
+  }
+}
