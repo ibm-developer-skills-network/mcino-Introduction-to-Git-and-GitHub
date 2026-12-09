@@ -85,3 +85,126 @@ body {
     background-position: 58% center;
   }
 }
+
+
+/* Paradise Nursery product listing */
+.product-list-page {
+  min-height: 100vh;
+  padding: clamp(1.5rem, 5vw, 4rem);
+  background: var(--nursery-cream);
+}
+
+.product-list-header {
+  max-width: 46rem;
+  margin: 0 auto 2rem;
+  text-align: center;
+}
+
+.product-list-header h1 {
+  margin: 0.35rem 0;
+  color: var(--nursery-green);
+  font-size: clamp(2rem, 4vw, 3.25rem);
+}
+
+.product-list-header p {
+  line-height: 1.6;
+}
+
+.product-list-eyebrow,
+.product-card-category {
+  color: var(--nursery-green);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.product-category-filter {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.65rem;
+  margin: 0 auto 2rem;
+}
+
+.category-button {
+  padding: 0.65rem 1rem;
+  border: 1px solid #b7c8b9;
+  border-radius: 999px;
+  background: #ffffff;
+  color: var(--nursery-green);
+  cursor: pointer;
+}
+
+.category-button.active,
+.category-button:hover {
+  background: var(--nursery-green);
+  color: #ffffff;
+}
+
+.product-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 245px), 1fr));
+  gap: 1.5rem;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.product-card {
+  overflow: hidden;
+  border-radius: 1rem;
+  background: #ffffff;
+  box-shadow: 0 8px 24px rgba(27, 57, 37, 0.1);
+}
+
+.product-card-image {
+  display: block;
+  width: 100%;
+  height: 220px;
+  object-fit: cover;
+}
+
+.product-card-content {
+  padding: 1.15rem;
+}
+
+.product-card-content h2 {
+  margin: 0.35rem 0;
+  color: var(--nursery-text);
+  font-size: 1.25rem;
+}
+
+.product-card-description {
+  min-height: 3.2em;
+  color: #59665d;
+  line-height: 1.55;
+}
+
+.product-card-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+
+.product-card-footer strong {
+  color: var(--nursery-green);
+  font-size: 1.1rem;
+}
+
+.add-to-cart-button {
+  padding: 0.7rem 1rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--nursery-green);
+  color: #ffffff;
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.add-to-cart-button:hover,
+.add-to-cart-button:focus-visible {
+  background: #173e28;
+}
