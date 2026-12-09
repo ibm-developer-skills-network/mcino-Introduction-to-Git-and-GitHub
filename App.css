@@ -208,3 +208,215 @@ body {
 .add-to-cart-button:focus-visible {
   background: #173e28;
 }
+
+
+/* Paradise Nursery shopping cart */
+.shopping-cart-page {
+  min-height: 100vh;
+  padding: clamp(1.5rem, 5vw, 4rem);
+  background: var(--nursery-cream);
+}
+
+.shopping-cart-header {
+  margin: 0 auto 2rem;
+  text-align: center;
+}
+
+.shopping-cart-header h1 {
+  margin: 0.35rem 0;
+  color: var(--nursery-green);
+  font-size: clamp(2rem, 4vw, 3rem);
+}
+
+.cart-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) minmax(270px, 0.8fr);
+  gap: 1.5rem;
+  max-width: 1150px;
+  margin: 0 auto;
+  align-items: start;
+}
+
+.cart-items,
+.cart-summary,
+.cart-empty {
+  padding: 1.25rem;
+  border-radius: 1rem;
+  background: #ffffff;
+  box-shadow: 0 8px 24px rgba(27, 57, 37, 0.08);
+}
+
+.cart-line-item {
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr) auto;
+  gap: 1rem;
+  align-items: center;
+  padding: 1rem 0;
+  border-bottom: 1px solid #e7ece7;
+}
+
+.cart-line-item:first-child {
+  padding-top: 0;
+}
+
+.cart-item-image {
+  width: 112px;
+  height: 112px;
+  border-radius: 0.75rem;
+  object-fit: cover;
+}
+
+.cart-item-details h2 {
+  margin: 0.25rem 0;
+  color: var(--nursery-text);
+  font-size: 1.1rem;
+}
+
+.cart-item-unit-price {
+  margin: 0.4rem 0;
+  color: #59665d;
+}
+
+.cart-remove-button,
+.cart-continue-button {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--nursery-green);
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.cart-remove-button:hover,
+.cart-continue-button:hover {
+  text-decoration: underline;
+}
+
+.cart-item-controls {
+  display: grid;
+  justify-items: end;
+  gap: 0.8rem;
+}
+
+.quantity-control {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 0.3rem 0.55rem;
+  border: 1px solid #d7e1d8;
+  border-radius: 999px;
+}
+
+.quantity-control button {
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 50%;
+  background: #edf3ed;
+  color: var(--nursery-green);
+  cursor: pointer;
+  font-size: 1.1rem;
+}
+
+.quantity-control span {
+  min-width: 1ch;
+  text-align: center;
+}
+
+.cart-item-total {
+  color: var(--nursery-green);
+}
+
+.cart-continue-button {
+  margin-top: 1.25rem;
+}
+
+.cart-summary h2 {
+  margin-top: 0;
+  color: var(--nursery-green);
+}
+
+.cart-summary-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  margin: 1rem 0;
+}
+
+.cart-shipping-note,
+.cart-secure-note {
+  color: #59665d;
+  font-size: 0.88rem;
+  line-height: 1.5;
+}
+
+.cart-grand-total {
+  padding-top: 1rem;
+  border-top: 1px solid #e7ece7;
+  font-size: 1.15rem;
+}
+
+.cart-primary-button {
+  display: inline-block;
+  padding: 0.85rem 1.3rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--nursery-green);
+  color: #ffffff;
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.cart-primary-button:hover,
+.cart-primary-button:focus-visible {
+  background: #173e28;
+}
+
+.cart-checkout-button {
+  width: 100%;
+  margin-top: 0.5rem;
+}
+
+.cart-checkout-message {
+  color: var(--nursery-green);
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.cart-empty {
+  max-width: 600px;
+  margin: 3rem auto;
+  text-align: center;
+}
+
+.cart-empty-icon {
+  font-size: 3rem;
+}
+
+.cart-empty h2 {
+  color: var(--nursery-green);
+}
+
+@media (max-width: 760px) {
+  .cart-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 520px) {
+  .cart-line-item {
+    grid-template-columns: 84px minmax(0, 1fr);
+  }
+
+  .cart-item-image {
+    width: 84px;
+    height: 84px;
+  }
+
+  .cart-item-controls {
+    grid-column: 2;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+}
