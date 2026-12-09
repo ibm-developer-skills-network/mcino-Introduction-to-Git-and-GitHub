@@ -1,23 +1,24 @@
-# Introduction to Git and GitHub – Final Project
+# e-plantShopping
 
 ## Project Name
 
-**Introduction to Git and GitHub – Final Project**
+**e-plantShopping**
 
 ## Project Description
 
-This project demonstrates the use of Git and GitHub for version control and collaborative software development. It includes a Bash-based Simple Interest Calculator.
+e-plantShopping is an online plant shopping application where customers can browse plants, explore product categories, add plants to a shopping cart, manage item quantities, and review their cart total.
 
-## Simple Interest Calculator
+## Main Features
 
-A calculator that calculates simple interest given the principal amount, annual rate of interest, and time period in years.
+- Browse plant products with names, images, descriptions, and prices.
+- Filter plants by category.
+- Add plants to the shopping cart.
+- Increase or decrease item quantities and remove items.
+- View the cart subtotal and total.
 
-```text
-Input:
-   p, principal amount
-   t, time period in years
-   r, annual rate of interest
-Output:
-   simple interest = p * t * r
-```
+## Technologies
 
+- React
+- JavaScript
+- Redux Toolkit
+- CSS
