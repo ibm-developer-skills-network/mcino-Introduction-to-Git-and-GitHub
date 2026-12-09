@@ -420,3 +420,98 @@ body {
     align-items: center;
   }
 }
+
+
+/* Shared Paradise Nursery navigation */
+.navbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem clamp(1rem, 5vw, 3.5rem);
+  background: #ffffff;
+  box-shadow: 0 3px 16px rgba(27, 57, 37, 0.1);
+}
+
+.navbar-brand,
+.navbar-links button {
+  border: 0;
+  background: transparent;
+  color: var(--nursery-green);
+  cursor: pointer;
+  font: inherit;
+  font-weight: 700;
+}
+
+.navbar-brand {
+  font-size: 1.2rem;
+}
+
+.navbar-links {
+  display: flex;
+  align-items: center;
+  gap: clamp(0.75rem, 3vw, 2rem);
+}
+
+.navbar-links button:hover,
+.navbar-brand:hover {
+  color: #173e28;
+  text-decoration: underline;
+}
+
+.navbar-cart-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.cart-quantity-count {
+  display: inline-flex;
+  min-width: 1.5rem;
+  height: 1.5rem;
+  align-items: center;
+  justify-content: center;
+  padding: 0 0.35rem;
+  border-radius: 999px;
+  background: var(--nursery-green);
+  color: #ffffff;
+  font-size: 0.8rem;
+}
+
+.plant-category-section {
+  max-width: 1200px;
+  margin: 0 auto 2.75rem;
+}
+
+.plant-category-heading {
+  margin: 0 0 1.25rem;
+  color: var(--nursery-green);
+  font-size: clamp(1.5rem, 3vw, 2rem);
+}
+
+.product-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 245px), 1fr));
+  gap: 1.5rem;
+}
+
+.add-to-cart-button:disabled {
+  background: #8a9b8d;
+  cursor: not-allowed;
+  opacity: 0.85;
+}
+
+@media (max-width: 520px) {
+  .navbar {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .navbar-links {
+    width: 100%;
+    justify-content: space-between;
+  }
+}
