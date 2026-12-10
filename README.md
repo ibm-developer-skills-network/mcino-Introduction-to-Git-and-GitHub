@@ -15,4 +15,3 @@ This calculator computes simple interest using the formula:
 ## Usage
     chmod +x simple-interest.sh
     ./simple-interest.sh
-Typo fixed in documentation.
