@@ -14,3 +14,4 @@ Output
 ```
 
 _© 2022 XYZ, Inc._
+The calculator computes simple interest using principal, annual rate of interest, and time.
