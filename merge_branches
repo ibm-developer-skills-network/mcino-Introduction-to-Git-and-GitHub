@@ -1,0 +1,20 @@
+Commands:
+
+git checkout bug-fix-typo
+git add README.md
+git commit -m "Fix typo in README"
+git checkout main
+git merge bug-fix-typo
+
+Output:
+
+M README.md
+Switched to branch 'bug-fix-typo'
+[bug-fix-typo 3d0fd63] Fix typo in README
+1 file changed, 1 insertion(+), 1 deletion(-)
+Switched to branch 'main'
+Your branch is up to date with 'origin/main'.
+Updating 1499be1..3d0fd63
+Fast-forward
+ README.md | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
