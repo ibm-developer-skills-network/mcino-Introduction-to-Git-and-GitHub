@@ -1,0 +1,12 @@
+Command: git branch
+
+* bug-fix-typo
+  main
+
+Command: git status
+On branch bug-fix-typo
+Untracked files:
+(use "git add <file>..." to include in what will be committed)
+github-branches
+
+nothing added to commit but untracked files present
