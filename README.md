@@ -12,5 +12,6 @@ Input:
 Output
    simple interest = p*t*r
 ```
-
+This project calculates simple interest based on principal, rate, and time.
+This project is maintained as part of the Git and GitHub learning exercise
 _© 2022 XYZ, Inc._
