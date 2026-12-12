@@ -1,0 +1,53 @@
+# Introduction to Git and GitHub
+
+## Simple Interest Calculator
+
+A calculator that calculates simple interest given principal, annual rate of interest and time period in years.
+
+```
+Input:
+   p, principal amount
+   t, time period in years
+   r, annual rate of interest
+
+Output:
+   simple interest = (p*t*r)/100
+```
+
+© 2022 XYZ, Inc.
+
+Bug fix revert changes.
+Task 8: Verify Pull Request
+
+Command:
+
+curl -L "https://api.github.com/repos/ibm-developer-skills-network/mcino-Introduction-to-Git-and-GitHub/pulls/14447"
+
+Terminal output:
+
+Paste the complete actual JSON output returned by the above command here.
+
+Task 8: Verify Pull Request
+
+Command:
+curl -L "https://api.github.com/repos/ibm-developer-skills-network/mcino-Introduction-to-Git-and-GitHub/pulls/14447"
+
+Terminal output:
+ }
+  },
+  "author_association": "NONE",
+  "auto_merge": null,
+  "draft": false,
+  "merged": false,
+  "mergeable": true,
+  "rebaseable": true,
+  "mergeable_state": "clean",
+  "merged_by": null,
+  "comments": 2,
+  "review_comments": 0,
+  "maintainer_can_modify": true,
+  "commits": 4,
+  "additions": 30,
+  "deletions": 1,
+  "changed_files": 2
+}
