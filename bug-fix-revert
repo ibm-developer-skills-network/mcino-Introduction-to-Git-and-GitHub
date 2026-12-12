@@ -26,3 +26,28 @@ curl -L "https://api.github.com/repos/ibm-developer-skills-network/mcino-Introdu
 Terminal output:
 
 Paste the complete actual JSON output returned by the above command here.
+
+Task 8: Verify Pull Request
+
+Command:
+curl -L "https://api.github.com/repos/ibm-developer-skills-network/mcino-Introduction-to-Git-and-GitHub/pulls/14447"
+
+Terminal output:
+ }
+  },
+  "author_association": "NONE",
+  "auto_merge": null,
+  "draft": false,
+  "merged": false,
+  "mergeable": true,
+  "rebaseable": true,
+  "mergeable_state": "clean",
+  "merged_by": null,
+  "comments": 2,
+  "review_comments": 0,
+  "maintainer_can_modify": true,
+  "commits": 4,
+  "additions": 30,
+  "deletions": 1,
+  "changed_files": 2
+}
