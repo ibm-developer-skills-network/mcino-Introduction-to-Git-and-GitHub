@@ -1,0 +1,12 @@
+Task 9: Git Branches
+
+Command:
+git branch -a
+
+Terminal Output:
+* bug-fix-revert
+  bug-fix-typo
+  main
+  remotes/origin/HEAD -> origin/main
+  remotes/origin/bug-fix-revert
+  remotes/origin/main
