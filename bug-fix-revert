@@ -17,3 +17,12 @@ Output:
 © 2022 XYZ, Inc.
 
 Bug fix revert changes.
+Task 8: Verify Pull Request
+
+Command:
+
+curl -L "https://api.github.com/repos/ibm-developer-skills-network/mcino-Introduction-to-Git-and-GitHub/pulls/14447"
+
+Terminal output:
+
+Paste the complete actual JSON output returned by the above command here.
