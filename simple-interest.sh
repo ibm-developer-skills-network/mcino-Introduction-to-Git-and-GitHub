@@ -13,6 +13,7 @@
 
 # Output:
 # simple interest = p*t*r
+#bug fix update
 
 echo "Enter the principal:"
 read p
