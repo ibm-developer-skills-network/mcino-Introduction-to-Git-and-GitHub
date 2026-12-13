@@ -1,3 +1,5 @@
-git checkout main
-git merge bugfix
-git clone https://github.com/Heenaul28/mcino-introduction-to-Git-and-GitHub.git
+5 files changed, 370 insertions(+), 21 deletions(-)
+ create mode 100644 bug-fix-revert.txt
+ create mode 100644 forked-repo.txt
+ create mode 100644 github_branches.txt
+ create mode 100644 merge_branches.txt
