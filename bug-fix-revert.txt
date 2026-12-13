@@ -1,0 +1,10 @@
+CURL COMMAND:
+
+curl -s "https://api.github.com/repos/ibm-developer-skills-network/mcino-Introduction-to-Git-and-GitHub/pulls/14457" | findstr /C:"number" /C:"title" /C:"full_name"
+
+TERMINAL OUTPUT:
+
+  "number": 14457,
+  "title": "Create bug-fix-revert.txt",
+      "full_name": "uppalaakshara/mcino-Introduction-to-Git-and-GitHub",
+      "full_name": "ibm-developer-skills-network/mcino-Introduction-to-Git-and-GitHub"
