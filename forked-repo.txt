@@ -1,0 +1,40 @@
+
+C:\Users\uppal\workspace\mcino-Introduction-to-Git-and-GitHub>curl -s https://api.github.com/repos/uppalaakshara/mcino-Introduction-to-Git-and-GitHub
+{
+  "id": 1493946004,
+  "node_id": "R_kgDOWQvOlA",
+  "name": "mcino-Introduction-to-Git-and-GitHub",
+  "full_name": "uppalaakshara/mcino-Introduction-to-Git-and-GitHub",
+  "private": false,
+  "html_url": "https://github.com/uppalaakshara/mcino-Introduction-to-Git-and-GitHub",
+  "fork": true,
+  "url": "https://api.github.com/repos/uppalaakshara/mcino-Introduction-to-Git-and-GitHub",
+  "created_at": "2026-12-12T13:39:51Z",
+  "updated_at": "2026-12-12T14:51:34Z",
+  "pushed_at": "2026-12-12T17:27:02Z",
+  "clone_url": "https://github.com/uppalaakshara/mcino-Introduction-to-Git-and-GitHub.git",
+  "visibility": "public",
+  "default_branch": "main",
+  "parent": {
+    "id": 1050225087,
+    "node_id": "R_kgDOPpkpvw",
+    "name": "mcino-Introduction-to-Git-and-GitHub",
+    "full_name": "ibm-developer-skills-network/mcino-Introduction-to-Git-and-GitHub",
+    "private": false,
+    "html_url": "https://github.com/ibm-developer-skills-network/mcino-Introduction-to-Git-and-GitHub",
+    "fork": false,
+    "default_branch": "main"
+  },
+  "source": {
+    "id": 1050225087,
+    "node_id": "R_kgDOPpkpvw",
+    "name": "mcino-Introduction-to-Git-and-GitHub",
+    "full_name": "ibm-developer-skills-network/mcino-Introduction-to-Git-and-GitHub",
+    "private": false,
+    "html_url": "https://github.com/ibm-developer-skills-network/mcino-Introduction-to-Git-and-GitHub",
+    "fork": false,
+    "default_branch": "main"
+  },
+  "network_count": 13126,
+  "subscribers_count": 0
+}
