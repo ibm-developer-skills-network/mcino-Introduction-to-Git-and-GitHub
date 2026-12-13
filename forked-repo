@@ -1,0 +1,4 @@
+curl -s https://api.github.com/repos/surakantikeerthana632/mcino-Introduction-to-Git-and-GitHub | findstr "full_name"
+  "full_name": "surakantikeerthana632/mcino-Introduction-to-Git-and-GitHub",
+    "full_name": "ibm-developer-skills-network/mcino-Introduction-to-Git-and-GitHub",
+    "full_name": "ibm-developer-skills-network/mcino-Introduction-to-Git-and-GitHub",
