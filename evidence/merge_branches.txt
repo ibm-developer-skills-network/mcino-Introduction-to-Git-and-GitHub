@@ -1,0 +1,15 @@
+================================================================
+EVIDENCE 2 - merge_branches
+Local merge of bug-fix-typo into main
+Captured: 2026-12-15 01:26:55 +05:30
+================================================================
+
+$ git checkout main
+Switched to branch 'main'
+Your branch is up to date with 'origin/main'.
+
+$ git merge bug-fix-typo
+Updating 7cb77af..fa32a87
+Fast-forward
+ simple-interest.sh | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
