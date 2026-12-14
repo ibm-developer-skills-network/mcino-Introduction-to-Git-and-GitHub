@@ -13,4 +13,6 @@ Output
    simple interest = p*t*r
 ```
 
+Reverted Typo Fix
+
 _© 2022 XYZ, Inc._
