@@ -1,0 +1,4 @@
+* main                        4fce664 [origin/main] Create merge_branches
+  remotes/origin/HEAD         -> origin/main
+  remotes/origin/bug-fix-typo c9f7b35 Create bug-fix-revert
+  remotes/origin/main         4fce664 Create merge_branches
