@@ -1,0 +1,9 @@
+$ curl -s 'https://api.github.com/repos/ibm-developer-skills-network/mcino-Introduction-to-Git-and-GitHub/pulls/14526' | jq '{html_url, number, state, title, head_repo: .head.repo.full_name, base_repo: .base.repo.full_name}'
+{
+  "html_url": "https://github.com/ibm-developer-skills-network/mcino-Introduction-to-Git-and-GitHub/pull/14526",
+  "number": 14526,
+  "state": "open",
+  "title": "Fix README output label",
+  "head_repo": "yashdave182/mcino-Introduction-to-Git-and-GitHub",
+  "base_repo": "ibm-developer-skills-network/mcino-Introduction-to-Git-and-GitHub"
+}
