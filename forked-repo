@@ -1,5 +1,8 @@
 Command:
-[Paste the curl command here]
+$repo = Invoke-RestMethod "https://api.github.com/repos/gbhanuprasad06/mcino-Introduction-to-Git-and-GitHub"
+"fork: $($repo.fork)"
+"parent: $($repo.parent.full_name)"
 
 Output:
-[Paste your actual terminal output here]
+fork: True
+parent: ibm-developer-skills-network/mcino-Introduction-to-Git-and-GitHub
