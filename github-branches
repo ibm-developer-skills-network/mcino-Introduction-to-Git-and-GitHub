@@ -1,0 +1,9 @@
+$ git branch -av
+* bug-fix-typo                d0b9016 Add PR verification output
+  main                        ad95b0a Create close_pr.yml
+  remotes/origin/HEAD         -> origin/main
+  remotes/origin/bug-fix-typo d0b9016 Add PR verification output
+  remotes/origin/main         ad95b0a Create close_pr.yml
+
+$ git status --short --branch
+## bug-fix-typo...origin/bug-fix-typo
