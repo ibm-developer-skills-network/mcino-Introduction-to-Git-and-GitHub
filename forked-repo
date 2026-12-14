@@ -1,0 +1,6 @@
+Command:
+curl.exe -s https://api.github.com/repos/gbhanuprasad06/mcino-Introduction-to-Git-and-GitHub | python -c "import json,sys; d=json.load(sys.stdin); print('fork:',d['fork']); print('parent:',d['parent']['full_name'])"
+
+Output:
+fork: True
+parent: ibm-developer-skills-network/mcino-Introduction-to-Git-and-GitHub

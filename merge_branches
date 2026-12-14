@@ -1,0 +1,12 @@
+Commands:
+git checkout main
+git merge bug-fix-typo
+
+Terminal Output:
+Switched to branch 'main'
+Your branch is up to date with 'origin/main'.
+
+Updating 8a8b879..efdaa58
+Fast-forward
+ README.md | 1 +
+ 1 file changed, 1 insertion(+)
