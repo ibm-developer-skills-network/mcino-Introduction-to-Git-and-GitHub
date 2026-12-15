@@ -16,3 +16,5 @@ Output
 _© 2022 XYZ, Inc._
 
 This project demonstrates the use of Git branching, merging, and version control.
+
+Pull requests allow contributors to submit changes for review before merging them into the main branch.
