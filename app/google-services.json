@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "370860512704",
+    "project_id": "interlink-c0dfa",
+    "storage_bucket": "interlink-c0dfa.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:370860512704:android:c7e5a01e624a18fcd2a425",
+        "android_client_info": {
+          "package_name": "com.interlink.mesh"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCy-mzxPNRsuQVfFbP-ej6dETtRB2NHFCU"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

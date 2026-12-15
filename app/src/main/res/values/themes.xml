@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <style name="Theme.Mesh" parent="android:Theme.Material.Light.NoActionBar" />
+    <!-- THEME FOR COLD START (Invisible Loading) -->
+    <style name="Theme.App.Starting" parent="android:Theme.Material.Light.NoActionBar">
+        <!-- 1. For Older Androids (White Background) -->
+        <item name="android:windowBackground">@android:color/white</item>
+        <item name="android:statusBarColor">@android:color/white</item>
+
+        <!-- 2. For Android 12+ (Hide the forced Logo) -->
+        <!-- This sets the splash background to white -->
+        <item name="android:windowSplashScreenBackground">@android:color/white</item>
+        <!-- This makes the forced logo invisible/transparent -->
+        <item name="android:windowSplashScreenAnimatedIcon">@android:color/transparent</item>
+    </style>
+</resources>

@@ -1,0 +1,71 @@
+package com.interlink.mesh.data.util
+
+import android.content.Context
+import android.net.ConnectivityManager as AndroidCM
+import android.net.Network
+import android.net.NetworkCapabilities
+import android.net.NetworkRequest
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+
+// Change the name here
+sealed class NetworkConnectionState { // Renamed from ConnectivityState
+    object Available : NetworkConnectionState()
+    object Unavailable : NetworkConnectionState()
+}
+
+class ConnectivityManagerImpl(context: Context) : ConnectivityManager {
+
+    private val androidConnectivityManager =        context.getSystemService(Context.CONNECTIVITY_SERVICE) as AndroidCM
+
+    // Update the type here
+    private val _connectivityState = MutableStateFlow<NetworkConnectionState>(fetchInitialState())
+
+    // Update the types here
+    override val connectivityState: StateFlow<NetworkConnectionState> = _connectivityState.asStateFlow()
+
+    override val currentState: NetworkConnectionState
+        get() = _connectivityState.value
+
+    init {
+        val networkRequest = NetworkRequest.Builder()
+            .addCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
+            .build()
+
+        androidConnectivityManager.registerNetworkCallback(networkRequest, object : AndroidCM.NetworkCallback() {
+            override fun onAvailable(network: Network) {
+                // Update usage
+                _connectivityState.value = NetworkConnectionState.Available
+            }
+
+            override fun onLost(network: Network) {
+                // Update usage
+                _connectivityState.value = NetworkConnectionState.Unavailable
+            }
+
+            override fun onUnavailable() {
+                // Update usage
+                _connectivityState.value = NetworkConnectionState.Unavailable
+            }
+        })
+    }
+
+    override fun isOnline(): Boolean {
+        return _connectivityState.value is NetworkConnectionState.Available
+    }
+
+    // Update return type
+    private fun fetchInitialState(): NetworkConnectionState {
+        val activeNetwork = androidConnectivityManager.activeNetwork ?: return NetworkConnectionState.Unavailable
+        val caps = androidConnectivityManager.getNetworkCapabilities(activeNetwork) ?: return NetworkConnectionState.Unavailable
+
+        return if (caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)) {
+            NetworkConnectionState.Available
+        } else {
+            NetworkConnectionState.Unavailable
+        }
+    }
+}
+
+
