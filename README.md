@@ -23,3 +23,5 @@ Simple interest calculator formula: (P * R * T) / 100
 Simple interest calculator formula: (P * R * T) / 100
 
 Fixed typo in README.
+
+Fix typo
