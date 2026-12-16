@@ -1,0 +1,8 @@
+C:\Users\Admin\Git-Project\mcino-Introduction-to-Git-and-GitHub>git checkout main
+Already on 'main'
+
+C:\Users\Admin\Git-Project\mcino-Introduction-to-Git-and-GitHub>git merge bug-fix-typo
+Updating 1ff3423..f686356
+Fast-forward
+ README.md | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
