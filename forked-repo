@@ -1,0 +1,11 @@
+Command:
+Invoke-RestMethod -Uri "https://api.github.com/repos/chaitanyasri030-create/mcino-Introduction-to-Git-and-GitHub" | ConvertTo-Json -Depth 10
+
+Output:
+{
+  "full_name": "chaitanyasri030-create/mcino-Introduction-to-Git-and-GitHub",
+  "fork": true,
+  "parent": {
+    "full_name": "ibm-developer-skills-network/mcino-Introduction-to-Git-and-GitHub"
+  }
+}
