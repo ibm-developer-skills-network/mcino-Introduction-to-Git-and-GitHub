@@ -12,13 +12,10 @@ Simple Interest = (Principal × Rate × Time) / 100
 
 ## Input
 
-* Principal amount
-* Rate of interest
-* Time period
+- Principal amount
+- Rate of interest
+- Time period
 
 ## Output
 
 The calculated simple interest.
-
-This project demonstrates a simple interest calculator using principal, rate, and time.
-
