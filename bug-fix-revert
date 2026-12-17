@@ -1,0 +1,26 @@
+
+Command:
+Invoke-RestMethod -Uri "https://api.github.com/repos/ibm-developer-skills-network/mcino-Introduction-to-Git-and-GitHub/pulls/14640" | ConvertTo-Json -Depth 10
+
+Output (important verification details):
+
+{
+  "number": 14640,
+  "state": "open",
+  "title": "Fix typo in README footer",
+  "head": {
+    "label": "chaitanyasri030-create:bug-fix-typo",
+    "repo": {
+      "full_name": "chaitanyasri030-create/mcino-Introduction-to-Git-and-GitHub",
+      "fork": true
+    }
+  },
+  "base": {
+    "label": "ibm-developer-skills-network:main"
+  },
+  "merged": false,
+  "mergeable": true
+}
+
+Pull Request URL:
+https://github.com/ibm-developer-skills-network/mcino-Introduction-to-Git-and-GitHub/pull/14640
