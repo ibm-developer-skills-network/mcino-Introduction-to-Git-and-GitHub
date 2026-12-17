@@ -1,0 +1,7 @@
+
+Command:
+git branch -vv
+
+Output:
+  bug-fix-typo 32f0656 [origin/bug-fix-typo] Fix typo in README footer
+* main         32f0656 [origin/main: ahead 1] Fix typo in README footer
