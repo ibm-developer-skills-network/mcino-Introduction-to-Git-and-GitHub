@@ -21,3 +21,4 @@ The calculated simple interest.
 - Rate = 5
 - Time = 2 years
 - Simple Interest = 100
+© 2023 XYZ, Inc.
