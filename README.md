@@ -2,15 +2,23 @@
 
 ## Simple Interest Calculator
 
-A calculator that calculates simple interest given principal, annual rate of interest and time period in years.
+This project is a simple interest calculator that calculates interest based on the principal amount, annual rate of interest, and time period.
 
-```
-Input:
-   p, principal amount
-   t, time period in years
-   r, annual rate of interest
-Output
-   simple interest = p*t*r
-```
+## Formula
 
-_© 2022 XYZ, Inc._
+Simple Interest = (Principal × Rate × Time) / 100
+
+## Input
+- Principal amount (P)
+- Rate of interest (R)
+- Time period in years (T)
+
+## Output
+The calculated simple interest.
+
+## Example
+- Principal = 1000
+- Rate = 5
+- Time = 2 years
+- Simple Interest = 100
+© 2023 XYZ, Inc.
