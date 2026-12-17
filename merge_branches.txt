@@ -1,0 +1,15 @@
+Command 1:
+git checkout main
+
+Output:
+Already on 'main'
+Your branch is up to date with 'origin/main'.
+
+Command 2:
+git merge bug-fix-typo
+
+Output:
+Updating 8c320d3..32f0656
+Fast-forward
+ README.md | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
