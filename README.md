@@ -6,12 +6,13 @@ This project calculates simple interest based on the principal amount, rate of i
 
 ## Formula
 
-Simple Interest = (Principal × Rate × Time) / 100
+## Simple Interest = (Principal \* Rate \* Time) / 100Inputs
 
-## Inputs
-- Principal amount
-- Rate of interest
-- Time period
+* Principal amount
+* Rate of interest
+* Time period
 
 ## Output
-- Calculated Simple Interest
+
+* Calculated Simple Interest
+
