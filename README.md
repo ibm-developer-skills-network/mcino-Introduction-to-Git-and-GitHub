@@ -7,3 +7,5 @@ A Bash utility and Git/GitHub practice repository containing `simple-interest.sh
 ```bash
 chmod +x simple-interest.sh
 ./simple-interest.sh
+
+
