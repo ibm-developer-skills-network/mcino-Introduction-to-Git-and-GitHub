@@ -1,0 +1,18 @@
+$ git branch -avv
+* bugfix-typo                6c12023 [origin/bugfix-typo] Add pull request verification and branch information
+  main                       ad95b0a [origin/main] Create close_pr.yml
+  remotes/origin/HEAD        -> origin/main
+  remotes/origin/bugfix-typo 6c12023 Add pull request verification and branch information
+  remotes/origin/main        ad95b0a Create close_pr.yml
+
+$ git status
+On branch bugfix-typo
+Your branch is up to date with 'origin/bugfix-typo'.
+
+Changes not staged for commit:
+  (use "git add <file>..." to update what will be committed)
+  (use "git restore <file>..." to discard changes in working directory)
+	modified:   boxfix reward
+	modified:   github branches
+
+no changes added to commit (use "git add" and/or "git commit -a")
