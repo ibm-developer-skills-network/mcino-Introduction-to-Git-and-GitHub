@@ -1,17 +1,18 @@
 $ git branch -avv
-* bugfix-typo                ad95b0a [origin/bugfix-typo] Create close_pr.yml
+* bugfix-typo                6c12023 [origin/bugfix-typo] Add pull request verification and branch information
   main                       ad95b0a [origin/main] Create close_pr.yml
   remotes/origin/HEAD        -> origin/main
-  remotes/origin/bugfix-typo ad95b0a Create close_pr.yml
+  remotes/origin/bugfix-typo 6c12023 Add pull request verification and branch information
   remotes/origin/main        ad95b0a Create close_pr.yml
 
 $ git status
 On branch bugfix-typo
 Your branch is up to date with 'origin/bugfix-typo'.
 
-Untracked files:
-  (use "git add <file>..." to include in what will be committed)
-	boxfix reward
-	github branches
+Changes not staged for commit:
+  (use "git add <file>..." to update what will be committed)
+  (use "git restore <file>..." to discard changes in working directory)
+	modified:   boxfix reward
+	modified:   github branches
 
-nothing added to commit but untracked files present (use "git add" to track)
+no changes added to commit (use "git add" and/or "git commit -a")
