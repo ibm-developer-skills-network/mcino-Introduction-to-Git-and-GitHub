@@ -1,0 +1,6 @@
+* main                   903cb31 [origin/main] Add pull request verification
+  remotes/origin/HEAD    -> origin/main
+  remotes/origin/main    903cb31 Add pull request verification
+  remotes/origin/patch-1 2dc253d Create bug-fix-revert.txt
+  remotes/origin/patch-2 1f7339d Create bug-fix-revert.txt
+  remotes/origin/patch-3 3d774c3 Create bug-fix-revert.txt
