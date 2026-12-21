@@ -12,7 +12,11 @@
 # r, annual rate of interest
 
 # Output:
+<<<<<<< HEAD
 # simple interest = 1
+=======
+# simple interest = (p*t*r)/100
+
 
 echo "Enter the principal:"
 read p
