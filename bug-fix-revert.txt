@@ -1,0 +1,3 @@
+Bug-fix verification note
+
+This file records the bug-fix branch used to demonstrate a pull request from the forked repository.
