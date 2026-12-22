@@ -12,9 +12,6 @@
 # r, annual rate of interest
 
 # Output:
-<<<<<<< HEAD
-# simple interest = 1
-=======
 # simple interest = (p*t*r)/100
 
 
