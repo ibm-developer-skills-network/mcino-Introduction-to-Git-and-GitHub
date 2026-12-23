@@ -1,0 +1,9 @@
+$ git branch -a -vv
+* bug-fix-revert                6a143ef Add bug fix revert curl output
+  bug-fix-typo                  225c393 Fix typo in README
+  main                          f7ed15e [origin/main] Add merge branches output
+  remotes/origin/HEAD           -> origin/main
+  remotes/origin/bug-fix-revert 6a143ef Add bug fix revert curl output
+  remotes/origin/main           f7ed15e Add merge branches output
+  remotes/upstream/HEAD         -> upstream/main
+  remotes/upstream/main         ad95b0a Create close_pr.yml
