@@ -1,0 +1,4 @@
+command:
+curl.exe -s https://api.github.com/repos/HibaAbaid/mcino-Introduction-to-Git-and-GitHub | jq -r '.parent.clone_url'
+output:
+https://github.com/ibm-developer-skills-network/mcino-Introduction-to-Git-and-GitHub.git
