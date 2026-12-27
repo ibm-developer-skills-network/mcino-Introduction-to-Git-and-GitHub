@@ -1,0 +1,7 @@
+]633;E;echo '$ git branch -a';75b036bc-b1e4-4ca7-b2e4-e0803bbe6f24]633;C$ git branch -a
+* bug-fix-revert
+  bug-fix-typo
+  main
+  remotes/origin/HEAD -> origin/main
+  remotes/origin/bug-fix-revert
+  remotes/origin/main
