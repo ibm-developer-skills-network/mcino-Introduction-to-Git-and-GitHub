@@ -1,0 +1,6 @@
+$ git branch -avv
+  bug-fix-revert      ad95b0a Create close_pr.yml
+* bug-fix-typo        e898e84 Fix README footer year
+  main                ad95b0a [origin/main] Create close_pr.yml
+  remotes/origin/HEAD -> origin/main
+  remotes/origin/main ad95b0a Create close_pr.yml
