@@ -1,0 +1,19 @@
+curl -s "https://api.github.com/repos/JanaAlharbi291/mcino-Introduction-to-Git-and-GitHub/branches"  
+[
+  {
+    "name": "bug-fix-typo",
+    "commit": {
+      "sha": "0a5889bcd42fe1e5e3f555fb092b447a9a223f91",
+      "url": "https://api.github.com/repos/JanaAlharbi291/mcino-Introduction-to-Git-and-GitHub/commits/0a5889bcd42fe1e5e3f555fb092b447a9a223f91"
+    },
+    "protected": false
+  },
+  {
+    "name": "main",
+    "commit": {
+      "sha": "c76c7ea960130eb2db37ea4a6fa85db89bcf70ec",
+      "url": "https://api.github.com/repos/JanaAlharbi291/mcino-Introduction-to-Git-and-GitHub/commits/c76c7ea960130eb2db37ea4a6fa85db89bcf70ec"
+    },
+    "protected": false
+  }
+]
