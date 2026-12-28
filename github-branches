@@ -1,0 +1,6 @@
+$ git branch -avv
+* bug-fix-revert                864c0c6 [origin/bug-fix-revert] Create PR
+  main                          ad95b0a [origin/main] Create close_pr.yml
+  remotes/origin/HEAD           -> origin/main
+  remotes/origin/bug-fix-revert 864c0c6 Create PR
+  remotes/origin/main           ad95b0a Create close_pr.yml
