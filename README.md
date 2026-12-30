@@ -14,3 +14,6 @@ Output
 ```
 
 _© 2022 XYZ, Inc._
+
+Fixed typo note.
+2023 XYZ, Inc.
